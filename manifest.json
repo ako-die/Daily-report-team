@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Daily Report Team",
+  "short_name": "Daily Report",
+  "description": "Aplikasi laporan harian dan monitoring referral team.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#260812",
+  "theme_color": "#0878d1",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

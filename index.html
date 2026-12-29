@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0878d1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Daily Report Team"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Daily Report Team V2.0 - Manager Monitoring</title>
+<style>
+:root{--maroon:#650d26;--deep:#260812;--gold:#d8b45a;--cream:#fff7e7;--ink:#21151a;--muted:#796b70;--line:#eadde0}
+*{box-sizing:border-box}body{margin:0;background:#f5eff0;color:var(--ink);font-family:Arial, sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.splash{min-height:100vh;background:radial-gradient(circle at 80% 15%,#8e2944,transparent 35%),linear-gradient(135deg,#1b080e,#5b1026 55%,#17070d);color:white;display:flex;align-items:center;justify-content:center;padding:22px;position:relative;overflow:hidden}
+.splash:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,#d8b45a18 36%,transparent 60%);pointer-events:none}
+.login{width:min(440px,100%);text-align:center;position:relative;z-index:1}.brand-mark{font-size:48px;margin-bottom:8px}.login h1{font-size:30px;letter-spacing:1px;margin:8px 0;color:#f4d98d}.login p{color:#f3dfe4;margin:0 0 24px}.product-art{display:flex;justify-content:center;gap:13px;margin:24px 0 28px;font-size:40px;filter:drop-shadow(0 7px 7px #0008)}.login-card{background:#fffaf0;color:var(--ink);padding:25px;border-radius:20px;box-shadow:0 18px 50px #0007;text-align:left}.login-card label{display:block;font-size:13px;font-weight:bold;margin:0 0 7px}.login-card input{width:100%;padding:14px;border:1px solid #dbc8ca;border-radius:10px;margin-bottom:14px}.login-card button,.primary{width:100%;border:0;border-radius:10px;padding:13px;background:linear-gradient(100deg,#8b1836,#4b0b20);color:white;font-weight:bold}.login-note{text-align:center;font-size:12px;color:#8a747a;margin-top:13px}
+.app{display:none;min-height:100vh}.topbar{background:linear-gradient(100deg,#360a18,#72152f);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 3px 12px #24000d22}.topbar h1{font-size:20px;margin:0;color:#f2d88e}.topbar small{color:#e8cbd2}.logout{background:transparent;color:#fff;border:1px solid #ffffff66;padding:8px 12px;border-radius:8px}
+.shell{max-width:1100px;margin:auto;padding:20px}.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid #d9c2c8;background:#fff;color:#5d172c;border-radius:10px;padding:11px 14px;font-weight:bold}.tab.active{background:#64112a;color:#f5d98f;border-color:#64112a}
+.panel{background:#fff;border-radius:16px;padding:20px;box-shadow:0 5px 20px #4d17200d;margin-bottom:18px}.panel h2{margin:0 0 18px;color:#65132b;font-size:19px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:12px;font-weight:bold;color:#6d535b;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #dfd1d5;border-radius:9px;background:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:bold}.btn.gold{background:#d8b45a;color:#35101a}.btn.dark{background:#65132b;color:white}.btn.light{background:#f4e9ec;color:#65132b}.btn.danger{background:#a92b3f;color:white}.hint{font-size:12px;color:#88777c;margin-top:9px}.hidden{display:none!important}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.filters .field{min-width:160px;flex:1}.report-head{text-align:center;background:#5d1027;color:#f5dc9b;border-radius:12px;padding:17px;margin-bottom:15px}.report-head h2{color:#f5dc9b;margin:0 0 6px;letter-spacing:.5px}.report-head div{color:#fff2db;font-size:13px}.report-section{border:1px solid #eadde0;border-radius:12px;margin:12px 0;overflow:hidden}.report-section h3{background:#f5e8eb;color:#64132a;margin:0;padding:10px 13px;font-size:14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:750px;font-size:12px}th,td{padding:9px;border-bottom:1px solid #eee;text-align:left}.field textarea{width:100%;padding:11px;border:1px solid #dfd1d5;border-radius:9px;background:#fff;resize:vertical;font:inherit}th{background:#fbf7f5;color:#5a2836}td{color:#46383d}.empty{padding:20px;text-align:center;color:#94858a}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#261019;color:white;padding:11px 16px;border-radius:10px;display:none;z-index:10}
+@media(max-width:620px){.shell{padding:13px}.grid{grid-template-columns:1fr}.topbar{padding:14px}.panel{padding:15px}.tab{flex:1;font-size:12px;padding:10px 7px}.login h1{font-size:25px}}
+
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.role-card{border:1px solid #b78c4c;background:#42101f;color:#f7dfa0;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.role-card span{font-size:28px}.role-card small{font-size:11px;color:#f1dce1}.role-card.selected{background:linear-gradient(135deg,#9b2444,#4a0b20);box-shadow:0 0 0 2px #e1bd6d}
+.manager-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px}
+.kpi{background:#f7f1e8;border:1px solid #ead9b8;border-radius:12px;padding:15px}
+.kpi small{display:block;color:#735d48;font-size:12px}.kpi strong{display:block;color:#5b1028;font-size:27px;margin-top:5px}
+.active-kpi{background:#eaf6ed;border-color:#b8dfc1}.active-kpi strong{color:#18743a}
+.idle-kpi{background:#fbeeee;border-color:#efc6c6}.idle-kpi strong{color:#a72a35}
+.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#f3e9d7;color:#65451c}
+.status-pill.on{background:#e4f4e8;color:#18743a}.status-pill.off{background:#fbe8e8;color:#a72a35}.status-pill.na{background:#eee;color:#666}
+@media(max-width:620px){.manager-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.role-card{padding:12px 5px}}
+
+/* Splash V2.0 - split-screen desktop layout */
+.splash{min-height:100vh;background:radial-gradient(circle at 15% 18%,#7e2840 0,transparent 34%),radial-gradient(circle at 85% 85%,#8e2944 0,transparent 32%),linear-gradient(135deg,#16070d,#4c1024 55%,#210811);display:flex;align-items:center;justify-content:center;padding:clamp(18px,4vw,58px)}
+.splash-layout{width:min(1120px,100%);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr);align-items:center;gap:clamp(28px,5vw,70px);position:relative;z-index:1}
+.splash-visual{position:relative;min-height:500px;display:flex;flex-direction:column;justify-content:center;padding:34px 20px 34px 10px}
+.visual-glow{position:absolute;width:360px;height:360px;border-radius:50%;background:#d8b45a18;filter:blur(35px);left:8%;top:18%;pointer-events:none}
+.splash-visual .brand-mark{font-size:46px;color:#fff2cf;margin:0 0 8px;position:relative}
+.splash-visual h1{font-size:clamp(36px,5vw,60px);line-height:1.04;letter-spacing:1.5px;margin:0;color:#f4d98d;position:relative}
+.splash-visual h1 span{color:#fff8e9}
+.splash-visual>p{font-size:17px;color:#f3dfe4;margin:16px 0 32px;letter-spacing:.4px}
+.product-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:570px;position:relative}
+.product-tile{min-height:140px;border:1px solid #e0bd6b88;border-radius:18px;background:linear-gradient(150deg,#ffffff20,#ffffff08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;box-shadow:0 16px 35px #0003;backdrop-filter:blur(5px)}
+.product-tile span{font-size:clamp(34px,4vw,52px);filter:drop-shadow(0 7px 7px #0007)}
+.product-tile small{font-size:9px;letter-spacing:1px;color:#f5dfad;font-weight:bold}
+.visual-caption{font-size:12px;color:#e9cfd5;margin-top:24px;max-width:440px;line-height:1.6}
+.login{width:100%;max-width:470px;text-align:left;justify-self:end;position:relative;z-index:1}
+.login-heading{text-align:left;margin:0 0 18px}
+.login-kicker{font-size:10px;font-weight:bold;letter-spacing:2px;color:#e4c16e}
+.login-heading h2{font-size:30px;color:#fff5e5;margin:7px 0}
+.login-heading p{font-size:13px;color:#e7cbd2;margin:0}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 0 15px}
+.role-card{min-height:116px;border:1px solid #c7a354;background:linear-gradient(145deg,#542039,#35101f);color:#f7dfa0;border-radius:15px;padding:15px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.role-card span{font-size:27px}.role-card b{font-size:13px}.role-card small{font-size:10px;color:#f1dce1}
+.role-card.selected{background:linear-gradient(135deg,#9b3154,#5a142d);box-shadow:0 0 0 2px #e1bd6d,0 10px 24px #0003}
+.login-card{background:#fffaf0;color:var(--ink);padding:25px;border-radius:20px;box-shadow:0 18px 50px #0007;text-align:left}
+.login-card label{display:block;font-size:12px;font-weight:bold;letter-spacing:.7px;color:#725c61;margin:0 0 8px}
+.login-card input{width:100%;padding:14px;border:1px solid #dbc8ca;border-radius:10px;margin-bottom:14px;background:white}
+.login-card button{width:100%;border:0;border-radius:10px;padding:14px;background:linear-gradient(100deg,#a52c54,#5b1029);color:white;font-weight:bold;letter-spacing:.5px}
+.login-note{text-align:center;font-size:11px;color:#8a747a;margin-top:13px}
+.login-security{text-align:center;color:#e4cbd1;font-size:11px;margin-top:15px}
+@media(max-width:760px){
+ .splash{padding:22px 16px;align-items:flex-start}
+ .splash-layout{grid-template-columns:1fr;gap:16px;max-width:520px}
+ .splash-visual{min-height:auto;padding:8px 4px 0;text-align:center;align-items:center}
+ .splash-visual .brand-mark{font-size:32px;margin-bottom:2px}
+ .splash-visual h1{font-size:clamp(30px,8vw,42px)}
+ .splash-visual>p{font-size:13px;margin:9px 0 15px}
+ .product-stage{width:100%;max-width:430px;gap:7px}
+ .product-tile{min-height:78px;border-radius:12px;gap:4px}
+ .product-tile span{font-size:30px}
+ .product-tile small{font-size:7px}
+ .visual-caption{display:none}
+ .login{max-width:520px;justify-self:center}
+ .login-heading{text-align:center;margin-bottom:12px}
+ .login-heading h2{font-size:23px;margin:4px 0}
+ .role-grid{gap:8px;margin-bottom:10px}
+ .role-card{min-height:88px;padding:9px 5px;gap:4px}
+ .role-card span{font-size:22px}.role-card b{font-size:11px}.role-card small{font-size:9px}
+ .login-card{padding:17px;border-radius:16px}
+ .login-card input{padding:12px;margin-bottom:10px}
+ .login-card button{padding:12px}
+}
+@media(min-width:761px) and (max-height:650px){
+ .splash-layout{gap:28px}.splash-visual{min-height:420px}.product-tile{min-height:110px}
+}
+
+
+.created-by{margin-top:10px;text-align:center;color:#f1d69a;font-size:12px;letter-spacing:.8px;font-weight:500}
+.created-by b{color:#fff2cf;font-weight:800}
+@media(max-width:760px){.created-by{margin-top:8px;font-size:11px}}
+
+
+/* V2.0.3 - bright premium splash palette */
+.splash{
+  background:linear-gradient(135deg,#fffdf9 0%,#f8f1e9 52%,#f1e5df 100%);
+}
+.splash-layout{color:#4b1428}
+.visual-glow{
+  background:#c58b4320;
+  filter:blur(42px);
+}
+.splash-visual .brand-mark{color:#8c2948}
+.splash-visual h1{color:#65172f;text-shadow:none}
+.splash-visual h1 span{color:#9b3154}
+.splash-visual>p{color:#72515c}
+.product-tile{
+  background:linear-gradient(150deg,#ffffff,#f8edf0);
+  border:1px solid #d9bd9d;
+  box-shadow:0 12px 28px #6b19351a;
+}
+.product-tile small{color:#7b3b4d}
+.visual-caption{color:#765d63}
+.login-heading h2{color:#5d1832}
+.login-heading p{color:#806b72}
+.login-kicker{color:#a27a38}
+.role-card{
+  background:linear-gradient(145deg,#76213d,#4c1027);
+  border:1px solid #9c6b49;
+  color:#fffaf3;
+}
+.role-card small{color:#f5e5e8}
+.role-card.selected{
+  background:linear-gradient(135deg,#a53a5d,#681832);
+  border-color:#c49a52;
+  box-shadow:0 0 0 2px #d7b66c,0 10px 24px #4b142822;
+}
+.login-card{
+  background:linear-gradient(145deg,#6b1935,#4c1027);
+  color:#fff;
+  border:1px solid #c49a52;
+  box-shadow:0 18px 42px #4b14282b;
+}
+.login-card label{color:#fff1e5}
+.login-card input{
+  background:#fffdfb;
+  color:#32101d;
+  border:1px solid #ead6d9;
+}
+.login-card input::placeholder{color:#9a858b}
+.login-card button{
+  background:linear-gradient(100deg,#c04b70,#8d2347);
+  color:#fff;
+  border:1px solid #e2b96b;
+}
+.login-note{color:#f1dce2}
+.login-security{color:#754d5a}
+.created-by{color:#8b6332}
+.created-by b{color:#6b1935}
+@media(max-width:760px){
+  .splash{background:linear-gradient(180deg,#fffdf9 0%,#f7eee8 100%)}
+  .splash-visual .brand-mark{color:#8c2948}
+}
+
+
+.report-delete{padding:5px 10px!important;font-size:11px!important;min-width:54px;white-space:nowrap}
+#reportCanvas table{min-width:820px}
+\n
+#offerNo{text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+
+/* V2.0.8 - Tema Biru Terang, Kuning, dan Hijau */
+:root{--maroon:#0878d1;--deep:#064b91;--gold:#ffd43b;--cream:#f4fbff;--ink:#15334b;--muted:#60798a;--line:#cfe5f2}
+body{background:#edf7fc;color:#15334b}
+.splash{background:radial-gradient(circle at 15% 18%,#8dd7ff 0,transparent 34%),radial-gradient(circle at 85% 85%,#b9efcf 0,transparent 32%),linear-gradient(135deg,#eaf8ff,#bfe5ff 55%,#e9fff0)!important;color:#15334b}
+.splash:before{background:linear-gradient(120deg,transparent 35%,#ffd43b44 36%,transparent 60%)}
+.splash-layout{color:#12466c}
+.splash-visual .brand-mark{color:#0783c9}.splash-visual h1{color:#075a9e}.splash-visual h1 span{color:#159447}.splash-visual>p{color:#42677e}
+.visual-glow{background:#ffd43b55}
+.product-tile{background:linear-gradient(150deg,#ffffffed,#e7f7ff);border:1px solid #f0c629;box-shadow:0 12px 28px #0878d122}
+.product-tile small{color:#0878a9}.visual-caption{color:#4b7186}
+.login-card{background:linear-gradient(145deg,#0878d1,#07549b)!important;color:#fff!important;border:2px solid #ffd43b!important;box-shadow:0 18px 42px #07549b33!important}
+.login-heading h2{color:#fff!important}.login-heading p{color:#e4f5ff!important}.login-kicker{color:#ffe16a!important}
+.login-card label{color:#fff!important}.login-card input{background:#fff!important;color:#15334b!important;border:1px solid #cce6f5!important}
+.login-card button,.primary{background:linear-gradient(100deg,#159447,#0878d1)!important;color:#fff!important;border:1px solid #ffdc43!important}
+.login-note,.login-security{color:#eaf7ff!important}.created-by{color:#075a9e!important}.created-by b{color:#159447!important}
+.topbar{background:linear-gradient(100deg,#07549b,#078bd2)!important;color:#fff}
+.topbar h1{color:#ffe16a!important}.topbar small{color:#e5f5ff!important}
+.tab{border:1px solid #b9dced;background:#fff;color:#075a9e}.tab.active{background:#0878d1!important;color:#ffe16a!important;border-color:#0878d1!important}
+.panel{background:#fff;border:1px solid #d7eaf4;box-shadow:0 5px 20px #07549b0d}.panel h2{color:#0878b8!important}
+.field label{color:#42677e}.field input,.field select,.field textarea{border:1px solid #c9e0ed;background:#fff;color:#15334b}
+.btn.gold{background:#ffd43b!important;color:#3e390e!important}.btn.dark{background:#0878d1!important;color:#fff!important}.btn.light{background:#e7f5fc!important;color:#075a9e!important}.btn.danger{background:#bd3545!important;color:#fff!important}
+.report-head{background:linear-gradient(100deg,#07549b,#087fc4)!important;color:#ffe16a!important}.report-head h2{color:#ffe16a!important}.report-head div{color:#fff!important}
+.report-section{border-color:#d7eaf4}.report-section h3{background:#e8f5fc;color:#075a9e}
+th{background:#eff8fc;color:#075a9e}td{color:#29485c}
+.role-card{background:linear-gradient(145deg,#0878d1,#07549b)!important;border:1px solid #ffd43b!important;color:#fff!important}.role-card small{color:#e5f5ff!important}.role-card.selected{background:linear-gradient(135deg,#159447,#0878d1)!important;box-shadow:0 0 0 2px #ffd43b!important}
+.kpi{background:#fff;border:1px solid #d7eaf4}.kpi small{color:#567386}.kpi strong{color:#0878b8}
+.active-kpi{background:#e8f8ee;border-color:#a9dfbd}.active-kpi strong{color:#159447}.idle-kpi{background:#fff5e3;border-color:#f2d68b}.idle-kpi strong{color:#a56a00}
+.status-pill{background:#fff3c4;color:#775600}.status-pill.on{background:#e4f6ea;color:#168044}.status-pill.off{background:#fde8e8;color:#a72a35}
+.toast{background:#07549b;color:#fff;border:1px solid #ffd43b}
+
+</style></head>
+<body>
+<section class="splash" id="splash">
+<div class="splash-layout">
+  <div class="splash-visual">
+    <div class="visual-glow"></div>
+    <div class="brand-mark">✦</div>
+    <h1>DAILY REPORT<br><span>TEAM</span></h1>
+    <p>Referral • Penawaran • Follow Up</p>
+    <div class="product-stage">
+      <div class="product-tile car-tile"><span>🚗</span><small>KENDARAAN</small></div>
+      <div class="product-tile bike-tile"><span>🏍️</span><small>KENDARAAN</small></div>
+      <div class="product-tile home-tile"><span>🏠</span><small>PROPERTI</small></div>
+      <div class="product-tile card-tile"><span>💳</span><small>FINANSIAL</small></div>
+    </div>
+    <div class="visual-caption">Satu platform untuk memantau referral dan produktivitas tim.</div>
+  </div>
+  <div class="login">
+    <div class="login-heading"><span class="login-kicker">SELAMAT DATANG</span><h2>Silakan Login</h2><p>Pilih akses sesuai peran Anda</p></div>
+    <div class="role-grid">
+      <button class="role-card selected" id="rolePejabat" onclick="chooseRole('pejabat')"><span>♟</span><b>LOGIN PEJABAT</b><small>Input & kirim laporan</small></button>
+      <button class="role-card" id="roleManager" onclick="chooseRole('manager')"><span>▥</span><b>LOGIN MANAGER</b><small>Monitoring & evaluasi</small></button>
+    </div>
+    <div class="login-card"><label id="loginLabel">PASSWORD PEJABAT</label><input id="password" type="password" placeholder="Masukkan password" inputmode="numeric" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="login()">MASUK</button><div class="login-note">Daily Report Team · Created by dee</div></div>
+    <div class="login-security">Akses internal • Pejabat & Manager</div>
+    <div class="created-by">Created by <b>dee</b></div>
+  </div>
+</div>
+</section>
+<div class="app" id="app">
+<header class="topbar"><div><h1>DAILY REPORT TEAM</h1><small id="roleSubtitle">Dashboard Pejabat · Referral & Follow Up</small></div><button class="logout" onclick="logout()">Keluar</button></header>
+<main class="shell">
+<nav class="tabs" id="pejabatTabs">
+<button class="tab active" data-page="team" onclick="showPage('team',this)">DATA TEAM</button>
+<button class="tab" data-page="offer" onclick="showPage('offer',this)">DATA PENAWARAN</button>
+<button class="tab" data-page="follow" onclick="showPage('follow',this)">DATA FOLLOW UP</button>
+<button class="tab" data-page="status" onclick="showPage('status',this)">DATA STATUS REFERRAL</button>
+<button class="tab" data-page="monitor" onclick="showPage('monitor',this)">MONITORING REFERRAL</button>
+<button class="tab" data-page="approvedPejabat" onclick="showPage('approvedPejabat',this)">MONITORING REFERRAL APPROVED</button>
+<button class="tab" data-page="report" onclick="showPage('report',this)">LAPORAN HARIAN</button>
+<button class="tab" data-page="send" onclick="showPage('send',this)">KIRIM LAPORAN KE MANAGER</button>
+</nav>
+<nav class="tabs hidden" id="managerTabs">
+<button class="tab active" data-page="import" onclick="showPage('import',this)">IMPORT LAPORAN</button>
+<button class="tab" data-page="dashboard" onclick="showPage('dashboard',this)">DASHBOARD MONITORING</button>
+<button class="tab" data-page="unitmonitor" onclick="showPage('unitmonitor',this)">MONITORING UNIT</button>
+<button class="tab" data-page="staffmonitor" onclick="showPage('staffmonitor',this)">MONITORING PETUGAS</button>
+<button class="tab" data-page="points" onclick="showPage('points',this)">POINT REWARD</button>
+<button class="tab" data-page="approvedManager" onclick="showPage('approvedManager',this)">PENCAPAIAN REFERRAL APPROVED</button>
+<button class="tab" data-page="evaluation" onclick="showPage('evaluation',this)">EVALUASI & ARAHAN</button>
+</nav>
+<section id="page-team" class="page panel">
+<h2>♟ Data Team</h2>
+<div class="grid">
+<div class="field"><label>Unit Kerja</label><select id="teamUnit"><option>CS</option><option>TLR</option><option>PO</option></select></div>
+<div class="field"><label>Nama Petugas</label><input id="teamName" placeholder="Masukkan nama petugas"></div>
+</div>
+<div class="actions"><button class="btn gold" onclick="saveTeam()">Simpan</button><button class="btn light" onclick="clearTeam()">Kosongkan</button></div>
+<div class="hint">Daftarkan nama petugas sesuai unitnya. Nama yang tersimpan akan muncul sebagai pilihan pada Data Penawaran dan Data Follow Up.</div>
+<div id="teamList"></div>
+</section>
+<section id="page-offer" class="page panel hidden">
+<h2>＋ Data Penawaran</h2>
+<div class="grid">
+<div class="field"><label>Pilih Unit</label><select id="offerUnit"><option>CS</option><option>TLR</option><option>PO</option></select></div>
+<div class="field"><label>Tanggal</label><input type="date" id="offerDate"></div>
+<div class="field"><label>No Referral</label><input id="offerNo" placeholder="Masukkan nomor referral, contoh DRT-123456" autocomplete="off" oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')"></div>
+<div class="field"><label>Nama Petugas</label><select id="offerStaff"><option value="">Pilih nama petugas</option></select></div>
+<div class="field"><label>Jenis Produk</label><select id="offerProduct"><option value="">Pilih produk</option><option>KKB</option><option>KPR</option><option>KSM</option><option>KUR</option><option>KMK</option><option>AIA</option><option>BCALIFE</option><option>Lainnya</option></select></div>
+<div class="field"><label>Nama Customer</label><input id="offerCustomer" placeholder="Nama customer"></div>
+<div class="field"><label>Hasil Penawaran</label><select id="offerResult"><option>Tertarik</option><option>Tidak tertarik</option><option>Pikir dulu</option></select></div>
+</div><div class="actions"><button class="btn gold" onclick="saveOffer()">Tambah Item / Simpan</button><button class="btn light" onclick="clearOffer()">Kosongkan</button><button class="btn dark" onclick="exportBackup()">Export Data</button></div><div class="hint">No Referral diinput secara manual. Nomor yang sama akan ditolak agar tidak terjadi duplikasi. No Referral ini menjadi acuan pada menu Follow Up dan Status Referral.</div>
+<div id="offerList"></div>
+</section>
+<section id="page-follow" class="page panel hidden">
+<h2>↻ Data Follow Up</h2>
+<div class="grid">
+<div class="field"><label>Tanggal Follow Up</label><input type="date" id="followDate"></div>
+<div class="field"><label>No Referral</label><input id="followNo" placeholder="Masukkan nomor referral, contoh DRT-123456" autocomplete="off" oninput="fillFollowFromReferral()"></div>
+<div class="field"><label>Nama Petugas (otomatis)</label><input id="followStaff" placeholder="Terisi otomatis dari referral" readonly></div>
+<div class="field"><label>Nama Customer (otomatis)</label><input id="followCustomer" placeholder="Terisi otomatis dari referral" readonly></div>
+<div class="field"><label>Jenis Produk (otomatis)</label><input id="followProduct" placeholder="Terisi otomatis dari referral" readonly></div>
+<div class="field"><label>Nama Produk</label><input id="followProductName" placeholder="Masukkan nama produk"></div>
+<div class="field"><label>Hasil Follow Up</label><select id="followResult"><option>Minta kirim simulasi</option><option>Proses pengajuan</option><option>Pengecekan dokumen</option></select></div>
+<div class="field" style="grid-column:1/-1"><label>Catatan Follow Up</label><textarea id="followNote" rows="3" placeholder="Tuliskan catatan atau perkembangan follow up customer..."></textarea></div>
+</div><div class="actions"><button class="btn gold" onclick="saveFollow()">Tambah Item / Simpan</button><button class="btn light" onclick="clearFollow()">Kosongkan</button></div>
+<div class="hint" id="followLookupHint">Masukkan No Referral. Nama petugas, customer, dan produk akan terisi otomatis dari Data Penawaran.</div><div id="followList"></div>
+</section>
+<section id="page-status" class="page panel hidden">
+<h2>▣ Data Status Referral</h2>
+<div class="grid">
+<div class="field"><label>No Referral</label><input id="statusNo" placeholder="Masukkan nomor referral, contoh DRT-123456" autocomplete="off" oninput="fillStatusFromReferral()"></div>
+<div class="field"><label>Nama Petugas (otomatis)</label><input id="statusStaff" placeholder="Terisi otomatis" readonly></div>
+<div class="field"><label>Nama Customer (otomatis)</label><input id="statusCustomer" placeholder="Terisi otomatis" readonly></div>
+<div class="field"><label>Jenis Produk (otomatis)</label><input id="statusProduct" placeholder="Terisi otomatis" readonly></div>
+<div class="field"><label>Nama Produk</label><input id="statusProductName" placeholder="Masukkan nama produk"></div>
+<div class="field"><label>Status Pengajuan</label><select id="statusResult"><option>Dalam proses</option><option>Pending</option><option>Disetujui</option><option>Ditolak</option></select></div>
+<div class="field"><label>Tanggal Status</label><input type="date" id="statusDate"></div>
+<div class="field" style="grid-column:1/-1"><label>Catatan</label><textarea id="statusNote" rows="3" placeholder="Tuliskan catatan status pengajuan..."></textarea></div>
+</div>
+<div class="actions"><button class="btn gold" onclick="saveStatus()">Tambah Item / Simpan</button><button class="btn light" onclick="clearStatus()">Kosongkan</button></div>
+<div class="hint" id="statusLookupHint">Masukkan No Referral untuk mengambil data penawaran secara otomatis.</div><div id="statusList"></div>
+</section>
+<section id="page-monitor" class="page hidden">
+<div class="panel"><h2>◉ Monitoring Referral</h2><div class="hint">Daftar referral dengan status Dalam proses atau Pending yang perlu ditindaklanjuti.</div>
+<div id="monitorRows"></div></div>
+<div class="panel" id="monitorImagePanel"><div class="report-head"><h2>MONITORING REFERRAL</h2><div>DAFTAR REFERRAL YANG PERLU DITINDAKLANJUTI</div></div>
+<div class="table-wrap"><table><thead><tr><th>No Referral</th><th>Nama Petugas</th><th>Jenis Produk</th><th>Nama Produk</th><th>Status Pengajuan</th><th>Tindak Lanjut</th></tr></thead><tbody id="monitorImageRows"></tbody></table></div>
+<div class="hint" style="text-align:center">DAILY REPORT TEAM · Monitoring internal</div></div>
+<div class="panel"><div class="actions"><button class="btn gold" onclick="downloadMonitoringImage()">Simpan Gambar</button><button class="btn dark" onclick="shareMonitoringWA()">Kirim via WA</button><button class="btn light" onclick="shareMonitoringEmail()">Kirim via Email</button></div><div class="hint">Gambar monitoring dibuat dalam format PNG dan dapat dibagikan sebagai lampiran melalui menu berbagi Android.</div></div>
+</section>
+<section id="page-approvedPejabat" class="page panel hidden">
+<h2>✓ Monitoring Referral Approved</h2>
+<div class="filters"><div class="field"><label>Periode</label><select id="approvedPejabatMode"><option value="day">Harian</option><option value="month">Bulanan</option></select></div><div class="field"><label>Tanggal</label><input type="date" id="approvedPejabatDate"></div><div class="field"><label>Bulan</label><input type="month" id="approvedPejabatMonth"></div><button class="btn dark" onclick="renderApprovedPejabat()">Tampilkan</button></div>
+<div id="approvedPejabatSummary" class="hint"></div><div id="approvedPejabatRows"></div>
+</section>
+<section id="page-send" class="page panel hidden">
+<h2>⇧ Kirim Laporan ke Manager</h2>
+<div class="hint">Buat paket laporan harian berisi Data Team, Penawaran, Follow Up, Status Referral (termasuk status Disetujui untuk pencatatan closing), dan Monitoring. Kirim file JSON melalui email atau aplikasi berbagi.</div>
+<div class="grid">
+<div class="field"><label>Tanggal laporan</label><input type="date" id="packageDate"></div>
+<div class="field"><label>Nama Pejabat / Pengirim</label><input id="pejabatName" placeholder="Masukkan nama pejabat"></div>
+</div>
+<div class="actions"><button class="btn gold" onclick="downloadManagerPackage()">BUAT & UNDUH PAKET LAPORAN</button><button class="btn dark" onclick="shareManagerPackageWA()">KIRIM FILE JSON VIA WHATSAPP</button><button class="btn light" onclick="emailManagerPackage()">KIRIM VIA EMAIL</button></div>
+<div class="hint">Paket laporan berformat JSON. Di HP Android, tekan KIRIM FILE JSON VIA WHATSAPP lalu pilih WhatsApp dan penerima Manager pada menu berbagi. Jika browser tidak mendukung berbagi file, JSON akan diunduh agar dapat dilampirkan manual. Manager mengimpor file melalui menu Import Laporan. Tidak membutuhkan API key atau server.</div>
+</section>
+<section id="page-report" class="page hidden">
+<div class="panel"><h2>▤ Laporan Harian</h2><div class="filters">
+<div class="field"><label>Tanggal laporan</label><input type="date" id="reportDate"></div>
+<div class="field"><label>Petugas</label><select id="reportStaff"><option value="ALL">All Petugas</option></select></div>
+<div class="field"><label>Unit</label><select id="reportUnit"><option value="ALL">Semua Unit</option><option>CS</option><option>TLR</option><option>PO</option></select></div>
+<button class="btn dark" onclick="renderReport()">Tampilkan</button></div></div>
+<div class="panel" id="reportCanvas">
+<div class="report-head"><h2>LAPORAN HARIAN REFERRAL</h2><div id="reportMeta">UNIT : SEMUA UNIT · TANGGAL : -</div></div>
+<div class="report-section"><h3>HASIL PENAWARAN</h3><div class="table-wrap"><table><thead><tr><th>Tgl</th><th>Nama</th><th>No Referral</th><th>Jenis Produk</th><th>Nama Customer</th><th>Hasil Penawaran</th><th>Aksi</th></tr></thead><tbody id="offerRows"></tbody></table></div></div>
+<div class="report-section"><h3>HASIL FOLLOW UP</h3><div class="table-wrap"><table><thead><tr><th>Tgl</th><th>Nama</th><th>No Referral</th><th>Jenis Produk</th><th>Nama Produk</th><th>Nama Customer</th><th>Hasil Follow Up</th><th>Catatan Follow Up</th><th>Aksi</th></tr></thead><tbody id="followRows"></tbody></table></div></div>
+<div class="report-section"><h3>HASIL PENGAJUAN</h3><div class="table-wrap"><table><thead><tr><th>Tgl</th><th>Nama</th><th>No Referral</th><th>Jenis Produk</th><th>Nama Produk</th><th>Nama Customer</th><th>Status Pengajuan</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="statusRows"></tbody></table></div></div>
+<div class="hint" style="text-align:center">DAILY REPORT TEAM · Laporan internal</div>
+</div><div class="panel"><div class="actions"><button class="btn gold" onclick="downloadImage()">Simpan Gambar</button><button class="btn dark" onclick="shareWA()">Kirim via WhatsApp</button><button class="btn light" onclick="shareEmail()">Kirim via Email</button></div><div class="hint">Gambar laporan dibuat dalam format PNG. WhatsApp menggunakan menu berbagi Android untuk mengirim file PNG sebagai gambar.</div></div>
+</section>
+<section id="page-dashboard" class="page hidden">
+<div class="panel"><h2>▦ Dashboard Monitoring Manager</h2>
+<div class="filters"><div class="field"><label>Tanggal monitoring</label><input type="date" id="managerDate"></div><button class="btn dark" onclick="renderManager()">Tampilkan</button><button class="btn danger" onclick="clearManagerData()">BERSIHKAN DATA</button></div>
+<div class="hint">Bersihkan data hanya menghapus data hasil import dan evaluasi di akun Manager pada perangkat ini. Data asli Pejabat tidak ikut terhapus.</div>
+<div class="grid manager-kpis">
+<div class="kpi"><small>Total Petugas</small><strong id="kpiTotal">0</strong></div><div class="kpi active-kpi"><small>Petugas Aktif</small><strong id="kpiActive">0</strong></div><div class="kpi idle-kpi"><small>Petugas Tidak Aktif</small><strong id="kpiIdle">0</strong></div><div class="kpi"><small>Total Referral</small><strong id="kpiReferral">0</strong></div><div class="kpi"><small>Referral Disetujui</small><strong id="kpiApproved">0</strong></div><div class="kpi"><small>Total Point</small><strong id="kpiPoints">0</strong></div>
+</div><div class="hint">Aktif berarti terdapat penawaran atau follow up pada tanggal terpilih. Petugas tanpa aktivitas akan ditampilkan tidak aktif hanya jika sudah ada laporan masuk untuk tanggal tersebut. Tanpa laporan, statusnya Belum ada data.</div></div>
+<div class="panel"><h2>Ringkasan Status Referral</h2><div id="managerStatusSummary"></div></div>
+</section>
+<section id="page-import" class="page panel hidden"><h2>⇩ Import Laporan Pejabat</h2>
+<div class="field"><label>Pilih file paket laporan (.json)</label><input id="packageFile" type="file" accept=".json,application/json"></div>
+<div class="actions"><button class="btn gold" onclick="importManagerPackage()">IMPORT LAPORAN</button></div><div id="importHistory"></div>
+<div class="hint">Paket yang sama tidak akan dihitung dua kali. Data dari beberapa Pejabat akan digabungkan, bukan saling menimpa.</div>
+</section>
+<section id="page-unitmonitor" class="page panel hidden"><div class="panel"><h2>Monitoring Unit CS / TLR / PO</h2><div id="unitMonitorRows"></div></div></section>
+<section id="page-staffmonitor" class="page panel hidden"><div class="panel"><h2>Monitoring Keaktifan Petugas</h2><div class="filters"><div class="field"><label>Tanggal</label><input type="date" id="staffMonitorDate"></div><button class="btn dark" onclick="renderStaffMonitor()">Tampilkan</button></div><div id="staffMonitorRows"></div></div></section>
+<section id="page-points" class="page panel hidden"><h2>★ Point Reward Referral</h2>
+<div class="hint">Setiap referral yang tercatat = 50 point. Jika statusnya Disetujui, mendapat tambahan 50 point. Dalam proses, Pending, dan Ditolak tetap memperoleh 50 point awal. Penghitungan berdasarkan nomor referral unik.</div><div id="pointsRows"></div></section>
+<section id="page-approvedManager" class="page panel hidden">
+<h2>✓ Pencapaian Referral Approved</h2>
+<div class="filters"><div class="field"><label>Periode</label><select id="approvedManagerMode"><option value="day">Harian</option><option value="month">Bulanan</option></select></div><div class="field"><label>Tanggal</label><input type="date" id="approvedManagerDate"></div><div class="field"><label>Bulan</label><input type="month" id="approvedManagerMonth"></div><div class="field"><label>Petugas</label><select id="approvedManagerStaff"><option value="ALL">Semua Petugas</option></select></div><button class="btn dark" onclick="renderApprovedManager()">Tampilkan</button></div>
+<div id="approvedManagerSummary" class="hint"></div><div id="approvedManagerRows"></div>
+</section>
+<section id="page-evaluation" class="page panel hidden"><h2>✎ Evaluasi & Arahan Manager</h2>
+<div class="grid"><div class="field"><label>Nama Petugas</label><select id="evalStaff"></select></div><div class="field"><label>Tanggal evaluasi</label><input type="date" id="evalDate"></div><div class="field" style="grid-column:1/-1"><label>Evaluasi & Arahan</label><textarea id="evalNote" rows="4" placeholder="Tuliskan evaluasi, apresiasi, dan arahan untuk petugas..."></textarea></div></div>
+<div class="actions"><button class="btn gold" onclick="saveEvaluation()">SIMPAN EVALUASI</button><button class="btn dark" onclick="emailEvaluation()">KIRIM VIA EMAIL</button><button class="btn light" onclick="exportEvaluations()">EKSPOR EVALUASI</button></div><div id="evaluationList"></div>
+</section>
+</main></div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let offers=JSON.parse(localStorage.getItem('drt_offers')||'[]'), follows=JSON.parse(localStorage.getItem('drt_follows')||'[]'), team=JSON.parse(localStorage.getItem('drt_team')||'[]'), statuses=JSON.parse(localStorage.getItem('drt_statuses')||'[]');
+let currentRole='pejabat';
+let importedPackages=JSON.parse(localStorage.getItem('drt_manager_packages')||'[]');
+let managerData=JSON.parse(localStorage.getItem('drt_manager_data')||'{"offers":[],"follows":[],"statuses":[],"team":[],"archivedTeam":[]}');
+managerData.archivedTeam=managerData.archivedTeam||[];
+let evaluations=JSON.parse(localStorage.getItem('drt_manager_evaluations')||'[]');
+let selectedRole='pejabat';
+const today=new Date().toISOString().slice(0,10);['offerDate','followDate','reportDate','statusDate','packageDate','managerDate','staffMonitorDate','evalDate','approvedPejabatDate','approvedManagerDate'].forEach(id=>{if($(id))$(id).value=today});$('offerUnit').addEventListener('change',updateStaffOptions);
+function chooseRole(role){selectedRole=role;$('rolePejabat').classList.toggle('selected',role==='pejabat');$('roleManager').classList.toggle('selected',role==='manager');$('loginLabel').textContent='PASSWORD '+(role==='pejabat'?'PEJABAT':'MANAGER');$('password').value='';}
+function login(){if($('password').value!=='6640'){toast('Password tidak sesuai');return}currentRole=selectedRole;$('splash').style.display='none';$('app').style.display='block';
+$('pejabatTabs').classList.toggle('hidden',currentRole!=='pejabat');$('managerTabs').classList.toggle('hidden',currentRole!=='manager');
+$('roleSubtitle').textContent=currentRole==='pejabat'?'Dashboard Pejabat · Input & Laporan':'Dashboard Manager · Monitoring & Evaluasi';
+if(currentRole==='pejabat'){showPage('team',document.querySelector('#pejabatTabs [data-page="team"]'));refresh();renderReport()}
+else{showPage('import',document.querySelector('#managerTabs [data-page="import"]'));renderImportHistory();renderManager()}
+}
+function logout(){$('app').style.display='none';$('splash').style.display='flex';$('password').value='';chooseRole('pejabat')}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function persist(){localStorage.setItem('drt_offers',JSON.stringify(offers));localStorage.setItem('drt_follows',JSON.stringify(follows));localStorage.setItem('drt_team',JSON.stringify(team));localStorage.setItem('drt_statuses',JSON.stringify(statuses));refresh()}
+function showPage(p,b){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');if(p==='report')renderReport();if(p==='approvedPejabat')renderApprovedPejabat();if(p==='approvedManager')renderApprovedManager();if(p==='team')renderTeam();if(p==='status')renderStatusList();if(p==='monitor')renderMonitoring();if(p==='dashboard')renderManager();if(p==='import')renderImportHistory();if(p==='unitmonitor')renderUnitMonitor();if(p==='staffmonitor')renderStaffMonitor();if(p==='points')renderPoints();if(p==='approvedManager')renderApprovedManager();if(p==='approvedPejabat')renderApprovedPejabat();if(p==='evaluation')renderEvaluations()}
+function clearTeam(){$('teamName').value=''}
+function saveTeam(){let unit=$('teamUnit').value,name=$('teamName').value.trim();if(!name){toast('Masukkan nama petugas');return}if(team.some(t=>t.unit===unit&&t.name.toLowerCase()===name.toLowerCase())){toast('Nama petugas sudah terdaftar pada unit ini');return}team.push({id:Date.now(),unit,name});persist();clearTeam();renderTeam();toast('Nama petugas berhasil disimpan')}
+function deleteTeam(id){if(confirm('Hapus nama petugas dari Data Team? Data penawaran dan follow up yang sudah tersimpan tidak ikut terhapus.')){team=team.filter(t=>t.id!==id);persist();renderTeam()}}
+function renderTeam(){let list=$('teamList');if(!list)return;list.innerHTML=team.length?['CS','TLR','PO'].map(unit=>{let items=team.filter(t=>t.unit===unit);return `<div class="report-section"><h3>UNIT ${unit} · ${items.length} PETUGAS</h3>${items.length?items.map(t=>`<div class="hint" style="padding:8px 12px;border-bottom:1px solid #f0e6e8;display:flex;justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><button class="btn danger" style="padding:5px 9px" onclick="deleteTeam(${t.id})">Hapus</button></div>`).join(''):'<div class="empty">Belum ada petugas.</div>'}</div>`}).join(''):'<div class="empty">Belum ada nama petugas. Tambahkan melalui form di atas.</div>';updateStaffOptions()}
+function updateStaffOptions(){let offerUnit=$('offerUnit')?.value||'CS',offerCurrent=$('offerStaff')?.value||'',followCurrent=$('followStaff')?.value||'';if($('offerStaff'))$('offerStaff').innerHTML='<option value="">Pilih nama petugas</option>'+team.filter(t=>t.unit===offerUnit).map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');if($('offerStaff'))$('offerStaff').value=offerCurrent;if($('followStaff'))$('followStaff').innerHTML='<option value="">Pilih nama petugas</option>'+[...new Set(team.map(t=>t.name))].sort().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if($('followStaff'))$('followStaff').value=followCurrent}
+function clearOffer(){$('offerNo').value='';['offerStaff','offerCustomer'].forEach(x=>$(x).value='');$('offerProduct').value='';$('offerResult').selectedIndex=0}
+function clearFollow(){$('followNo').value='';['followStaff','followCustomer','followProduct','followProductName'].forEach(x=>$(x).value='');$('followNote').value='';$('followResult').selectedIndex=0;$('followLookupHint').textContent='Masukkan No Referral. Nama petugas, customer, dan produk akan terisi otomatis dari Data Penawaran.'}
+function saveOffer(){let no=$('offerNo').value.trim().toUpperCase().replace(/\s/g,''),staff=$('offerStaff').value.trim(),customer=$('offerCustomer').value.trim(),product=$('offerProduct').value;if(!no||!staff||!customer||!product){toast('Lengkapi No Referral, nama petugas, produk, dan customer');return}if(!/^DRT-[A-Z0-9-]{3,30}$/.test(no)){toast('Format No Referral tidak sesuai. Contoh: DRT-123456');return}if(offers.some(x=>String(x.no).toUpperCase()===no)){toast('No Referral sudah terdaftar. Gunakan nomor yang berbeda.');return}offers.push({id:Date.now(),no,unit:$('offerUnit').value,date:$('offerDate').value,staff,work:$('offerUnit').value,product,customer,result:$('offerResult').value});persist();clearOffer();toast('Data penawaran tersimpan · '+no)}
+function fillFollowFromReferral(){let no=$('followNo').value.trim().toUpperCase(),m=offers.find(o=>String(o.no).toUpperCase()===no);$('followStaff').value=m?m.staff:'';$('followCustomer').value=m?m.customer:'';$('followProduct').value=m?m.product:'';$('followLookupHint').textContent=m?('Referral ditemukan · Unit '+(m.unit||'-')+' · Hasil penawaran: '+m.result): (no?'Nomor referral belum ditemukan. Periksa kembali nomor yang dimasukkan.':'Masukkan No Referral. Data petugas, customer, dan produk akan terisi otomatis.') ;return m}
+function saveFollow(){let no=$('followNo').value.trim().toUpperCase(),m=fillFollowFromReferral();if(!no){toast('Masukkan No Referral terlebih dahulu');return}if(!m){toast('No Referral tidak ditemukan pada Data Penawaran');return}let f={id:Date.now(),no:m.no,unit:m.unit||'',date:$('followDate').value,staff:m.staff,customer:m.customer,product:m.product,offerResult:m.result,result:$('followResult').value,note:$('followNote').value.trim()};follows.push(f);persist();clearFollow();toast('Data follow up tersimpan · '+f.no)}
+function fillStatusFromReferral(){let no=$('statusNo').value.trim().toUpperCase(),m=offers.find(o=>String(o.no).toUpperCase()===no);$('statusStaff').value=m?m.staff:'';$('statusCustomer').value=m?m.customer:'';$('statusProduct').value=m?m.product:'';$('statusLookupHint').textContent=m?('Referral ditemukan · Unit '+(m.unit||'-')):(no?'Nomor referral belum ditemukan. Periksa kembali.':'Masukkan No Referral untuk mengambil data penawaran secara otomatis.');return m}
+function clearStatus(){$('statusNo').value='';['statusStaff','statusCustomer','statusProduct','statusProductName'].forEach(id=>$(id).value='');$('statusResult').selectedIndex=0;$('statusNote').value='';$('statusDate').value=today;$('statusLookupHint').textContent='Masukkan No Referral untuk mengambil data penawaran secara otomatis.'}
+function saveStatus(){let no=$('statusNo').value.trim().toUpperCase(),m=fillStatusFromReferral();if(!no){toast('Masukkan No Referral terlebih dahulu');return}if(!m){toast('No Referral tidak ditemukan pada Data Penawaran');return}statuses.push({id:Date.now(),no:m.no,unit:m.unit||'',date:$('statusDate').value,staff:m.staff,customer:m.customer,product:m.product,productName:$('statusProductName').value.trim(),result:$('statusResult').value,note:$('statusNote').value.trim()});persist();clearStatus();renderStatusList();toast('Status pengajuan tersimpan · '+m.no)}
+function renderStatusList(){let el=$('statusList');if(!el)return;el.innerHTML=statuses.length?'<div class="hint">Data tersimpan: '+statuses.length+' status pengajuan</div>'+statuses.slice(-8).reverse().map(x=>`<div class="hint">${esc(x.date)} · <b>${esc(x.no)}</b> · ${esc(x.customer)} · <b>${esc(x.result)}</b>${x.note?' · '+esc(x.note):''} <button class="btn danger" style="padding:4px 8px;margin-left:8px" onclick="deleteStatus(${x.id})">Hapus</button></div>`).join(''):'<div class="empty">Belum ada status pengajuan.</div>'}
+function deleteStatus(id){if(confirm('Hapus data status pengajuan ini?')){statuses=statuses.filter(x=>x.id!==id);persist();renderStatusList();renderReport()}}
+function refresh(){ $('offerList').innerHTML=offers.length?'<div class="hint">Data tersimpan: '+offers.length+' penawaran</div>'+offers.slice(-5).reverse().map(o=>`<div class="hint">${o.date} · <b>${esc(o.no)}</b> · ${esc(o.staff)} · ${esc(o.customer)} <button class="btn danger" style="padding:4px 8px;margin-left:8px" onclick="delOffer(${o.id})">Hapus</button></div>`).join(''):'<div class="empty">Belum ada data penawaran.</div>'; $('followList').innerHTML=follows.length?'<div class="hint">Data tersimpan: '+follows.length+' follow up</div>'+follows.slice(-5).reverse().map(f=>`<div class="hint">${f.date} · <b>${esc(f.no)}</b> · ${esc(f.staff)} · ${esc(f.customer)} · ${esc(f.productName||'-')} · ${esc(f.result)}${f.note?' · Catatan: '+esc(f.note):''} <button class="btn danger" style="padding:4px 8px;margin-left:8px" onclick="delFollow(${f.id})">Hapus</button></div>`).join(''):'<div class="empty">Belum ada data follow up.</div>';let names=[...new Set(offers.map(o=>o.staff).concat(follows.map(f=>f.staff),statuses.map(x=>x.staff),team.map(t=>t.name)))].sort();$('reportStaff').innerHTML='<option value="ALL">All Petugas</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');updateStaffOptions();if($('teamList'))renderTeam();if($('statusList'))renderStatusList();if($('monitorRows'))renderMonitoring()}
+
+function delOffer(id){if(confirm('Hapus data penawaran ini?')){offers=offers.filter(x=>x.id!==id);persist();renderReport()}}
+function delFollow(id){if(confirm('Hapus data follow up ini?')){follows=follows.filter(x=>x.id!==id);persist();renderReport()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderReport(){let d=$('reportDate').value||today,staff=$('reportStaff').value||'ALL',unit=$('reportUnit').value||'ALL';let os=offers.filter(o=>(o.date===d)&&(staff==='ALL'||o.staff===staff)&&(unit==='ALL'||o.unit===unit));let fs=follows.filter(f=>(f.date===d)&&(staff==='ALL'||f.staff===staff)&&(unit==='ALL'||(offers.find(o=>o.no===f.no)||{}).unit===unit));let ss=statuses.filter(x=>(x.date===d)&&(staff==='ALL'||x.staff===staff)&&(unit==='ALL'||x.unit===unit));$('reportMeta').textContent='UNIT : '+unit+' · TANGGAL : '+d+' · PETUGAS : '+(staff==='ALL'?'ALL PETUGAS':staff);
+const offerRow=o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.staff)}</td><td>${esc(o.no)}</td><td>${esc(o.product)}</td><td>${esc(o.customer)}</td><td>${esc(o.result)}</td><td><button class="btn danger report-delete" onclick="deleteReportItem('offer',${Number(o.id)})">Hapus</button></td></tr>`;
+const followRow=f=>`<tr><td>${esc(f.date)}</td><td>${esc(f.staff)}</td><td>${esc(f.no)}</td><td>${esc(f.product)}</td><td>${esc(f.productName||'-')}</td><td>${esc(f.customer)}</td><td>${esc(f.result)}</td><td>${esc(f.note||'-')}</td><td><button class="btn danger report-delete" onclick="deleteReportItem('follow',${Number(f.id)})">Hapus</button></td></tr>`;
+const statusRow=x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.staff)}</td><td>${esc(x.no)}</td><td>${esc(x.product)}</td><td>${esc(x.productName||'-')}</td><td>${esc(x.customer)}</td><td>${esc(x.result)}</td><td>${esc(x.note||'-')}</td><td><button class="btn danger report-delete" onclick="deleteReportItem('status',${Number(x.id)})">Hapus</button></td></tr>`;
+$('offerRows').innerHTML=os.length?os.map(offerRow).join(''):'<tr><td colspan="7" class="empty">Tidak ada hasil penawaran.</td></tr>';$('followRows').innerHTML=fs.length?fs.map(followRow).join(''):'<tr><td colspan="9" class="empty">Tidak ada hasil follow up.</td></tr>';$('statusRows').innerHTML=ss.length?ss.map(statusRow).join(''):'<tr><td colspan="9" class="empty">Tidak ada hasil pengajuan.</td></tr>'}
+function deleteReportItem(type,id){
+  const labels={offer:'data penawaran',follow:'data follow up',status:'data pengajuan'};
+  if(!confirm('Hapus '+(labels[type]||'data laporan')+' ini? Data yang dihapus tidak dapat dikembalikan.'))return;
+  if(type==='offer')offers=offers.filter(x=>Number(x.id)!==Number(id));
+  else if(type==='follow')follows=follows.filter(x=>Number(x.id)!==Number(id));
+  else if(type==='status')statuses=statuses.filter(x=>Number(x.id)!==Number(id));
+  persist();
+  renderReport();
+  if(type==='status')renderStatusList();
+  toast('Data laporan berhasil dihapus');
+}
+function reportText(){return 'LAPORAN HARIAN REFERRAL\\n'+$('reportMeta').textContent+'\\nPenawaran: '+$('offerRows').querySelectorAll('tr').length+' baris\\nFollow Up: '+$('followRows').querySelectorAll('tr').length+' baris'}
+function makeCanvas(){let c=document.createElement('canvas'),ctx=c.getContext('2d'),W=1800,pad=35,rowH=42;let sections=[['HASIL PENAWARAN',[...$('offerRows').querySelectorAll('tr')],['Tgl','Nama','No Referral','Jenis Produk','Nama Customer','Hasil Penawaran'],[110,160,170,160,230,210]],['HASIL FOLLOW UP',[...$('followRows').querySelectorAll('tr')],['Tgl','Nama','No Referral','Jenis Produk','Nama Produk','Nama Customer','Hasil Follow Up','Catatan Follow Up'],[90,130,140,120,150,170,170,280]],['HASIL PENGAJUAN',[...$('statusRows').querySelectorAll('tr')],['Tgl','Nama','No Referral','Jenis Produk','Nama Produk','Nama Customer','Status Pengajuan','Catatan'],[90,130,140,120,150,170,160,280]]];let total=0;sections.forEach(s=>total+=s[1].length);c.width=W;c.height=Math.max(700,230+(total+sections.length*2)*rowH+180);ctx.fillStyle='#fffaf5';ctx.fillRect(0,0,W,c.height);ctx.fillStyle='#5d1027';ctx.fillRect(0,0,W,145);ctx.fillStyle='#f5dc9b';ctx.textAlign='center';ctx.font='bold 38px Arial';ctx.fillText('LAPORAN HARIAN REFERRAL',W/2,58);ctx.font='22px Arial';ctx.fillText($('reportMeta').textContent,W/2,103);let y=175;
+sections.forEach(([title,rows,headers,widths])=>{ctx.fillStyle='#f1e2e6';ctx.fillRect(pad,y,W-pad*2,42);ctx.fillStyle='#64132a';ctx.textAlign='left';ctx.font='bold 22px Arial';ctx.fillText(title,pad+14,y+28);y+=42;let x=pad;ctx.font='bold 15px Arial';headers.forEach((h,i)=>{ctx.fillStyle='#f8f2ee';ctx.fillRect(x,y,widths[i],38);ctx.fillStyle='#4d2633';ctx.fillText(h,x+7,y+24);x+=widths[i]});y+=38;ctx.font='15px Arial';rows.forEach(tr=>{let vals=[...tr.querySelectorAll('td')].map(td=>td.textContent);x=pad;vals.forEach((v,i)=>{ctx.fillStyle='#fff';ctx.fillRect(x,y,widths[i],rowH);ctx.strokeStyle='#eadde0';ctx.strokeRect(x,y,widths[i],rowH);ctx.fillStyle='#382b30';ctx.fillText(v.slice(0,36),x+7,y+26);x+=widths[i]});y+=rowH});y+=24});ctx.fillStyle='#806b72';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('DAILY REPORT TEAM · Laporan internal',W/2,c.height-30);return c}
+function downloadImage(){let c=makeCanvas(),a=document.createElement('a');a.download='Laporan_Harian_Referral.png';a.href=c.toDataURL('image/png');a.click();toast('Gambar laporan berhasil dibuat')}
+async function shareWA(){
+  const canvas=makeCanvas();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob){toast('Gagal membuat gambar laporan');return}
+  const file=new File([blob],'Laporan_Harian_Referral.png',{type:'image/png'});
+  const message=reportText();
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Laporan Harian Referral',text:message});toast('Pilih WhatsApp untuk mengirim gambar laporan')}
+    catch(err){if(err.name!=='AbortError')toast('Berbagi dibatalkan atau tidak didukung')}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Laporan_Harian_Referral.png';a.click();
+    const url='https://wa.me/?text='+encodeURIComponent(message+'\n\nGambar laporan sudah diunduh. Lampirkan file PNG pada chat WhatsApp.');
+    window.open(url,'_blank');toast('Gambar diunduh. Lampirkan PNG di WhatsApp.')
+  }
+}
+function shareEmail(){let subject=encodeURIComponent('Laporan Harian Referral'),body=encodeURIComponent(reportText()+'\\n\\nGambar laporan PNG dapat dilampirkan setelah disimpan.');location.href='mailto:?subject='+subject+'&body='+body}
+
+function latestApproved(list){let latest=new Map();list.forEach(x=>{let key=String(x.no||'').toUpperCase();if(key)latest.set(key,x)});return [...latest.values()].filter(x=>x.result==='Disetujui')}
+function periodMatch(date,mode,day,month){return mode==='month'?String(date||'').slice(0,7)===month:String(date||'')===day}
+function renderApprovedPejabat(){let mode=$('approvedPejabatMode').value,day=$('approvedPejabatDate').value||today,month=$('approvedPejabatMonth').value||today.slice(0,7);let rows=latestApproved(statuses).filter(x=>periodMatch(x.date,mode,day,month));$('approvedPejabatSummary').textContent='Total referral approved: '+rows.length;$('approvedPejabatRows').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Tgl Approved</th><th>No Referral</th><th>Petugas</th><th>Nasabah</th><th>Jenis Produk</th><th>Nama Produk</th><th>Status</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${esc(x.date||'-')}</td><td>${esc(x.no)}</td><td>${esc(x.staff||'-')}</td><td>${esc(x.customer||'-')}</td><td>${esc(x.product||'-')}</td><td>${esc(x.productName||'-')}</td><td><span class="status-pill on">APPROVED</span></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada referral approved pada periode ini.</div>'}
+function fillApprovedManagerStaff(){let el=$('approvedManagerStaff');if(!el)return;let old=el.value;el.innerHTML='<option value="ALL">Semua Petugas</option>'+[...new Set(mgrTeam().map(t=>t.name).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');el.value=old||'ALL'}
+function renderApprovedManager(){fillApprovedManagerStaff();let mode=$('approvedManagerMode').value,day=$('approvedManagerDate').value||today,month=$('approvedManagerMonth').value||today.slice(0,7),staff=$('approvedManagerStaff').value||'ALL';let approved=latestApproved(managerData.statuses).filter(x=>periodMatch(x.date,mode,day,month)).map(x=>{let offer=managerData.offers.find(o=>String(o.no).toUpperCase()===String(x.no).toUpperCase());return {...offer,...x,staff:x.staff||offer?.staff,customer:x.customer||offer?.customer,product:x.product||offer?.product,unit:x.unit||offer?.unit}}).filter(x=>staff==='ALL'||x.staff===staff);let counts=new Map();approved.forEach(x=>counts.set(x.staff||'-',(counts.get(x.staff||'-')||0)+1));let offers=managerData.offers.filter(o=>periodMatch(o.date,mode,day,month)&&(staff==='ALL'||o.staff===staff));let uniqueOffers=new Map();offers.forEach(o=>uniqueOffers.set(String(o.no).toUpperCase(),o));let total=uniqueOffers.size,rate=total?Math.round(approved.length/total*100):0;$('approvedManagerSummary').textContent='Referral masuk: '+total+' · Approved: '+approved.length+' · Closing rate: '+rate+'%';let summary=Object.entries(Object.fromEntries(counts)).map(([n,c])=>`<tr><td>${esc(n)}</td><td>${c}</td></tr>`).join('');$('approvedManagerRows').innerHTML=(summary?'<h3>Rekap Approved per Petugas</h3><div class="table-wrap"><table><thead><tr><th>Nama Petugas</th><th>Approved</th></tr></thead><tbody>'+summary+'</tbody></table></div>':'')+(approved.length?'<h3>Detail Referral Closing</h3><div class="table-wrap"><table><thead><tr><th>Tgl Approved</th><th>Unit</th><th>Petugas</th><th>No Referral</th><th>Nasabah</th><th>Produk</th><th>Nama Produk</th><th>Status</th></tr></thead><tbody>'+approved.map(x=>`<tr><td>${esc(x.date||'-')}</td><td>${esc(x.unit||'-')}</td><td>${esc(x.staff||'-')}</td><td>${esc(x.no)}</td><td>${esc(x.customer||'-')}</td><td>${esc(x.product||'-')}</td><td>${esc(x.productName||'-')}</td><td><span class="status-pill on">APPROVED</span></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada referral approved pada periode ini.</div>')}
+
+function monitoringItems(){return statuses.filter(x=>['Dalam proses','Pending'].includes(String(x.result||'').toLowerCase()==='dalam proses'?'Dalam proses':x.result)).map(x=>({status:x,...x}))}
+function renderMonitoring(){let items=monitoringItems(),html=items.length?items.map(x=>`<div class="report-section"><h3>${esc(x.no)} · ${esc(x.result)}</h3><div style="padding:12px"><b>${esc(x.staff)}</b> · ${esc(x.product)} · ${esc(x.productName||'-')}<div class="hint">Tindak lanjut / catatan: ${esc(x.note||'Belum ada catatan tindak lanjut')}</div></div></div>`).join(''):'<div class="empty">Tidak ada referral dengan status Dalam proses atau Pending.</div>';$('monitorRows').innerHTML=html;$('monitorImageRows').innerHTML=items.length?items.map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.staff)}</td><td>${esc(x.product)}</td><td>${esc(x.productName||'-')}</td><td>${esc(x.result)}</td><td style="white-space:normal;min-width:260px">${esc(x.note||'-')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Tidak ada referral yang perlu ditindaklanjuti.</td></tr>'}
+function makeMonitoringCanvas(){let rows=[...$('monitorImageRows').querySelectorAll('tr')],W=1500,pad=35,rowH=68,widths=[170,180,160,180,170,570],headers=['No Referral','Nama Petugas','Jenis Produk','Nama Produk','Status Pengajuan','Tindak Lanjut'];let c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=W;c.height=Math.max(430,210+(rows.length+2)*rowH);ctx.fillStyle='#fffaf5';ctx.fillRect(0,0,W,c.height);ctx.fillStyle='#5d1027';ctx.fillRect(0,0,W,135);ctx.fillStyle='#f5dc9b';ctx.textAlign='center';ctx.font='bold 36px Arial';ctx.fillText('MONITORING REFERRAL',W/2,58);ctx.font='20px Arial';ctx.fillText('DAFTAR REFERRAL YANG PERLU DITINDAKLANJUTI',W/2,100);let y=165,x=pad;ctx.font='bold 17px Arial';headers.forEach((h,i)=>{ctx.fillStyle='#f1e2e6';ctx.fillRect(x,y,widths[i],44);ctx.fillStyle='#4d2633';ctx.fillText(h,x+widths[i]/2,y+28);x+=widths[i]});y+=44;ctx.font='16px Arial';rows.forEach(tr=>{let vals=[...tr.querySelectorAll('td')].map(td=>td.textContent);x=pad;vals.forEach((v,i)=>{ctx.fillStyle='#fff';ctx.fillRect(x,y,widths[i],rowH);ctx.strokeStyle='#eadde0';ctx.strokeRect(x,y,widths[i],rowH);ctx.fillStyle='#382b30';wrapCanvasText(ctx,v,x+8,y+22,widths[i]-16,20);x+=widths[i]});y+=rowH});ctx.fillStyle='#806b72';ctx.textAlign='center';ctx.font='15px Arial';ctx.fillText('DAILY REPORT TEAM · Monitoring internal',W/2,c.height-18);return c}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){let words=String(text||'-').split(' '),line='',lines=0;for(let n=0;n<words.length;n++){let test=line+words[n]+' ';if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y+lines*lineHeight);line=words[n]+' ';lines++;if(lines>=2)break}else line=test}if(lines<2&&line)ctx.fillText(line,x,y+lines*lineHeight)}
+function downloadMonitoringImage(){let c=makeMonitoringCanvas(),a=document.createElement('a');a.download='Monitoring_Referral.png';a.href=c.toDataURL('image/png');a.click();toast('Gambar monitoring berhasil dibuat')}
+async function shareMonitoring(kind){let canvas=makeMonitoringCanvas(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){toast('Gagal membuat gambar monitoring');return}let file=new File([blob],'Monitoring_Referral.png',{type:'image/png'}),title='Monitoring Referral';if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title,text:'Monitoring referral yang perlu ditindaklanjuti'});return}catch(e){if(e.name==='AbortError')return}}let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Monitoring_Referral.png';a.click();if(kind==='wa')window.open('https://wa.me/?text='+encodeURIComponent('Monitoring Referral. Gambar PNG sudah diunduh, silakan lampirkan pada chat WhatsApp.'),'_blank');else location.href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent('Terlampir/terdapat gambar Monitoring Referral. Silakan lampirkan file PNG yang sudah diunduh.');toast('Gambar diunduh. Lampirkan PNG pada aplikasi tujuan.')}
+function shareMonitoringWA(){shareMonitoring('wa')}function shareMonitoringEmail(){shareMonitoring('email')}
+function exportBackup(){let blob=new Blob([JSON.stringify({offers,follows,statuses,team},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Daily_Report_Team_Backup.json';a.click()}
+
+function downloadBlob(name,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function makePackage(){let date=$('packageDate').value||today,pejabat=$('pejabatName').value.trim()||'Pejabat';return {app:'Daily Report Team',version:'2.0',packageId:'DRTP-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),date,pejabat,createdAt:new Date().toISOString(),teamSnapshot:true,team:team.map(t=>({...t})),offers:offers.filter(x=>x.date===date),follows:follows.filter(x=>x.date===date),statuses:statuses.filter(x=>x.date===date)}}
+function downloadManagerPackage(){let p=makePackage();downloadBlob('Daily_Report_Team_'+p.date+'_'+p.pejabat.replace(/[^a-z0-9]/gi,'_')+'.json',new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));toast('Paket laporan berhasil dibuat')}
+async function shareManagerPackageWA(){
+ let p=makePackage();
+ let filename='Daily_Report_Team_'+p.date+'_'+p.pejabat.replace(/[^a-z0-9]/gi,'_')+'.json';
+ let blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});
+ let file;
+ try{file=new File([blob],filename,{type:'application/json'});}catch(e){downloadBlob(filename,blob);toast('Browser belum mendukung berbagi file. JSON diunduh; lampirkan manual di WhatsApp.');return}
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Daily Report Team - '+p.date,text:'Laporan Daily Report Team tanggal '+p.date+' dari '+p.pejabat});toast('Pilih WhatsApp dan kirim file JSON ke Manager.');return}
+   catch(e){if(e&&e.name==='AbortError')return;console.warn('Web Share gagal:',e)}
+ }
+ downloadBlob(filename,blob);
+ toast('File JSON diunduh. Buka WhatsApp, pilih Manager, lalu lampirkan file JSON dari folder Download.');
+}
+function emailManagerPackage(){let p=makePackage();downloadBlob('Daily_Report_Team_'+p.date+'.json',new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));location.href='mailto:?subject='+encodeURIComponent('Daily Report Team - '+p.date)+'&body='+encodeURIComponent('Terlampir paket laporan Daily Report Team tanggal '+p.date+'. Silakan lampirkan file JSON yang baru diunduh.');}
+function importManagerPackage(){let file=$('packageFile').files[0];if(!file){toast('Pilih file JSON terlebih dahulu');return}let reader=new FileReader();reader.onload=()=>{try{let p=JSON.parse(reader.result);if(p.app!=='Daily Report Team'||!p.packageId)throw new Error('Format paket tidak dikenali');if(importedPackages.includes(p.packageId)){toast('Paket ini sudah pernah diimpor');return}
+let source=p.pejabat||'Pejabat';
+// Sinkronkan daftar petugas per Pejabat. Petugas yang tidak lagi ada di snapshot terbaru diarsipkan, bukan dihapus dari riwayat.
+if(p.teamSnapshot){let previous=managerData.team.filter(t=>t._pejabat===source);let incoming=(p.team||[]).map(t=>({...t,_pejabat:source,_archived:false}));let incomingKeys=new Set(incoming.map(t=>(t.unit||'')+'|'+(t.name||'')));
+previous.forEach(t=>{let key=(t.unit||'')+'|'+(t.name||'');if(!incomingKeys.has(key)){managerData.archivedTeam.push({...t,_archived:true,_archivedAt:p.date||today});}});
+managerData.team=managerData.team.filter(t=>t._pejabat!==source).concat(incoming);
+// Jika petugas yang pernah diarsipkan ditambahkan kembali, aktifkan lagi entri roster tersebut.
+managerData.archivedTeam=managerData.archivedTeam.filter(t=>!(t._pejabat===source&&incomingKeys.has((t.unit||'')+'|'+(t.name||''))));
+}else{(p.team||[]).forEach(t=>managerData.team.push({...t,_pejabat:source,_archived:false}));}
+['offers','follows','statuses'].forEach(k=>{(p[k]||[]).forEach(item=>{let copy={...item,_packageId:p.packageId,_pejabat:source};let duplicate=managerData[k].some(old=>old.no===copy.no&&old.date===copy.date&&old._pejabat===source&&old.result===copy.result&&old.note===copy.note);if(!duplicate)managerData[k].push(copy)})});
+importedPackages.push(p.packageId);localStorage.setItem('drt_manager_packages',JSON.stringify(importedPackages));localStorage.setItem('drt_manager_data',JSON.stringify(managerData));renderImportHistory();renderManager();toast('Laporan dari '+source+' berhasil diimpor. Master petugas diperbarui; riwayat tetap tersimpan.')}catch(e){toast('File tidak valid: '+e.message)}};reader.readAsText(file)}
+
+function clearManagerData(){
+ if(currentRole!=='manager'){toast('Fitur ini khusus Manager');return}
+ if(!confirm('Hapus seluruh data percobaan Manager? Data hasil import, riwayat paket, dan evaluasi Manager pada perangkat ini akan dihapus. Data asli Pejabat tidak terhapus.'))return;
+ managerData={offers:[],follows:[],statuses:[],team:[],archivedTeam:[]};
+ importedPackages=[];evaluations=[];
+ localStorage.removeItem('drt_manager_data');
+ localStorage.removeItem('drt_manager_packages');
+ localStorage.removeItem('drt_manager_evaluations');
+ renderManager();renderImportHistory();renderUnitMonitor();renderStaffMonitor();renderPoints();renderEvaluations();
+ toast('Data Manager berhasil dibersihkan');
+}
+
+function renderImportHistory(){$('importHistory').innerHTML=importedPackages.length?'<div class="hint"><b>Total paket diimpor: '+importedPackages.length+'</b></div>'+managerData.offers.reduce((a,x)=>a.add(x._pejabat),new Set()).size+' pejabat mengirimkan laporan.':'<div class="empty">Belum ada paket laporan yang diimpor.</div>'}
+function mgrTeam(){let map=new Map();[...managerData.team,...managerData.archivedTeam].forEach(t=>{let k=(t._pejabat||'')+'|'+(t.unit||'')+'|'+(t.name||'');map.set(k,t)});managerData.offers.forEach(o=>{let k=(o._pejabat||'')+'|'+(o.unit||'')+'|'+(o.staff||'');if(![...map.values()].some(t=>(t._pejabat||'')===(o._pejabat||'')&&(t.unit||'')===(o.unit||'')&&(t.name||'')===(o.staff||'')))map.set(k,{unit:o.unit||'-',name:o.staff||'-',_pejabat:o._pejabat||'Pejabat',_archived:true,_historicalOnly:true})});return [...map.values()]}
+function mgrStatuses(no){return managerData.statuses.filter(s=>s.no===no)}
+function statusFor(no){let arr=mgrStatuses(no);return arr.length?arr[arr.length-1].result||'Dalam proses':'Belum ada status'}
+function pointFor(no){let s=statusFor(no);return 50+(['Disetujui'].includes(s)?50:0)}
+function managerDateData(date){let dayOffers=managerData.offers.filter(o=>o.date===date),dayFollows=managerData.follows.filter(f=>f.date===date);return {dayOffers,dayFollows}}
+function renderManager(){let d=$('managerDate')?.value||today,{dayOffers,dayFollows}=managerDateData(d),staff=mgrTeam(),hasDay=dayOffers.length+dayFollows.length>0,active=new Set([...dayOffers.map(x=>x.staff),...dayFollows.map(x=>x.staff)]);let currentStaff=staff.filter(t=>!t._archived);$('kpiTotal').textContent=currentStaff.length;$('kpiActive').textContent=hasDay?[...active].filter(Boolean).length:'—';$('kpiIdle').textContent=hasDay?Math.max(0,currentStaff.length-active.size):'—';$('kpiReferral').textContent=dayOffers.length;
+let approved=managerData.offers.filter(o=>statusFor(o.no)==='Disetujui').length;$('kpiApproved').textContent=approved;$('kpiPoints').textContent=managerData.offers.reduce((sum,o)=>sum+pointFor(o.no),0);
+let counts={};managerData.statuses.forEach(s=>counts[s.result]=(counts[s.result]||0)+1);$('managerStatusSummary').innerHTML=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>'<span class="status-pill">'+esc(k)+': '+v+'</span> ').join(''):'<div class="empty">Belum ada data status referral.</div>';
+renderUnitMonitor();renderStaffMonitor();renderPoints();fillEvalStaff()}
+function renderUnitMonitor(){let rows=['CS','TLR','PO'].map(u=>{let names=mgrTeam().filter(t=>t.unit===u),refs=managerData.offers.filter(o=>o.unit===u);let approved=refs.filter(o=>statusFor(o.no)==='Disetujui').length;return `<tr><td>${u}</td><td>${names.length}</td><td>${refs.length}</td><td>${approved}</td><td>${refs.reduce((a,o)=>a+pointFor(o.no),0)}</td></tr>`}).join('');$('unitMonitorRows').innerHTML='<div class="table-wrap"><table><thead><tr><th>Unit</th><th>Petugas</th><th>Referral</th><th>Disetujui</th><th>Point</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+function renderStaffMonitor(){let d=$('staffMonitorDate')?.value||$('managerDate')?.value||today,hasDay=managerData.offers.some(o=>o.date===d)||managerData.follows.some(f=>f.date===d);let rows=mgrTeam().map(t=>{let os=managerData.offers.filter(o=>o.staff===t.name),fs=managerData.follows.filter(f=>f.staff===t.name),day=os.filter(o=>o.date===d).length+fs.filter(f=>f.date===d).length,status=t._archived?'Diarsipkan':!hasDay?'Belum ada data':day?'Aktif':'Tidak aktif';return `<tr><td>${esc(t.unit)}</td><td>${esc(t.name)}</td><td>${day}</td><td><span class="status-pill ${status==='Aktif'?'on':(status==='Tidak aktif'||status==='Diarsipkan')?'off':'na'}">${status}</span></td><td>${os.length}</td><td>${os.reduce((a,o)=>a+pointFor(o.no),0)}</td></tr>`}).join('');$('staffMonitorRows').innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>Unit</th><th>Petugas</th><th>Aktivitas tanggal terpilih</th><th>Status</th><th>Total Referral</th><th>Point</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Belum ada data petugas. Import laporan terlebih dahulu.</div>'}
+function renderPoints(){let rows=mgrTeam().map(t=>{let os=managerData.offers.filter(o=>o.staff===t.name),uniq=[...new Map(os.map(o=>[o.no,o])).values()],approved=uniq.filter(o=>statusFor(o.no)==='Disetujui').length,points=uniq.reduce((a,o)=>a+pointFor(o.no),0);return `<tr><td>${esc(t.unit)}</td><td>${esc(t.name)}</td><td>${uniq.length}</td><td>${approved}</td><td>${uniq.length*50}</td><td>${approved*50}</td><td><b>${points}</b></td></tr>`}).join('');$('pointsRows').innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>Unit</th><th>Petugas</th><th>Referral</th><th>Disetujui</th><th>Point awal</th><th>Bonus</th><th>Total Point</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Belum ada data referral.</div>'}
+function fillEvalStaff(){let sel=$('evalStaff');if(!sel)return;let old=sel.value;sel.innerHTML=mgrTeam().map(t=>`<option value="${esc(t.name)}">${esc(t.name)} · ${esc(t.unit)}</option>`).join('');if(old)sel.value=old}
+function saveEvaluation(){let staff=$('evalStaff').value,note=$('evalNote').value.trim();if(!staff||!note){toast('Pilih petugas dan isi evaluasi');return}evaluations.push({id:Date.now(),staff,date:$('evalDate').value||today,note});localStorage.setItem('drt_manager_evaluations',JSON.stringify(evaluations));$('evalNote').value='';renderEvaluations();toast('Evaluasi tersimpan')}
+function renderEvaluations(){$('evaluationList').innerHTML=evaluations.length?evaluations.slice().reverse().map(e=>`<div class="report-section"><h3>${esc(e.staff)} · ${esc(e.date)}</h3><div style="padding:12px">${esc(e.note)}</div></div>`).join(''):'<div class="empty">Belum ada evaluasi.</div>'}
+function exportEvaluations(){downloadBlob('Evaluasi_Daily_Report_Team.json',new Blob([JSON.stringify(evaluations,null,2)],{type:'application/json'}))}
+function emailEvaluation(){let staff=$('evalStaff').value,note=$('evalNote').value.trim();let date=$('evalDate').value||today;if(!staff||!note){toast('Pilih petugas dan isi evaluasi terlebih dahulu');return}let subject='Evaluasi & Arahan Daily Report Team - '+staff+' - '+date;let body='Kepada: '+staff+'\nTanggal: '+date+'\n\nEvaluasi & Arahan Manager:\n'+note+'\n\nSalam,\nManager Daily Report Team';location.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
+
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA service worker:', err));
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+DAILY REPORT TEAM V2.1.1 — PWA
+
+Isi paket:
+- index.html: aplikasi Daily Report Team V2.1.0 dengan dukungan PWA
+- manifest.json: identitas aplikasi dan pengaturan instalasi
+- service-worker.js: cache aplikasi agar dapat dibuka kembali secara offline
+- icons/: ikon 192x192 dan 512x512
+
+CARA PASANG KE GITHUB PAGES
+1. Ekstrak ZIP ini.
+2. Unggah SEMUA isi folder ini ke root repository GitHub Pages (bukan folder ZIP).
+3. Pastikan alamat GitHub Pages menggunakan HTTPS.
+4. Buka alamat situs di Chrome Android.
+5. Tekan menu ⋮ > Tambahkan ke layar utama / Install app.
+6. Ikon Daily Report Team akan muncul di layar utama.
+
+CATATAN
+- Service Worker dan instalasi PWA memerlukan HTTPS (GitHub Pages sudah mendukung HTTPS).
+- Setelah pertama kali dibuka online, aplikasi shell dapat dibuka lagi secara offline.
+- Data aplikasi tetap memakai penyimpanan lokal browser/perangkat masing-masing (localStorage).
+- Untuk pembaruan versi, unggah file versi terbaru dan buka ulang aplikasi saat online.
