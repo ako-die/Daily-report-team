@@ -342,11 +342,11 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 
 <section id="page-petugasImport" class="page panel hidden">
 <h2>⇩ Import Data dari Petugas</h2>
-<p class="hint">Pilih file JSON yang dikirim Petugas melalui WhatsApp. Data penawaran, follow up, dan status pengajuan akan digabungkan ke data Pejabat. Nomor Referral yang sudah ada tidak akan digandakan.</p>
+<p class="hint">Pilih file JSON yang dikirim Petugas melalui WhatsApp. Data dari Petugas akan langsung masuk ke daftar Data Penawaran dan Data Follow Up Pejabat. Nomor Referral tidak perlu diketik ulang. Data yang sudah ada tidak akan digandakan.</p>
 <div class="field"><label>Pilih file laporan Petugas (.json)</label><input id="petugasImportFile" type="file" accept=".json,application/json"></div>
 <div class="actions"><button class="btn gold" onclick="importPetugasJSON()">IMPORT DATA PETUGAS</button></div>
 <div class="hint">Format didukung: paket JSON Daily Referral Program dengan daftar data referral (field data), followups, dan data pendukung staff/products. File gambar atau CSV tidak dapat diimpor di sini.</div>
-<div id="petugasImportSummary" class="hint">Belum ada proses impor pada sesi ini.</div>
+<div id="petugasImportSummary" class="hint">Belum ada proses impor pada sesi ini. Setelah berhasil, data dapat dilihat di menu Data Penawaran dan Data Follow Up.</div>
 </section>
 <section id="page-import" class="page panel hidden"><h2>⇩ Import Laporan Pejabat</h2>
 <div class="field"><label>Pilih file paket laporan (.json)</label><input id="packageFile" type="file" accept=".json,application/json"></div>
@@ -502,6 +502,7 @@ async function shareSectionJSONWA(section){
 
 function emailManagerPackage(){let p=makePackage();downloadBlob('Daily_Report_Team_'+p.date+'.json',new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));location.href='mailto:?subject='+encodeURIComponent('Daily Report Team - '+p.date)+'&body='+encodeURIComponent('Terlampir paket laporan Daily Report Team tanggal '+p.date+'. Silakan lampirkan file JSON yang baru diunduh.');}
 
+
 function importPetugasJSON(){
  const file=$('petugasImportFile').files[0];
  if(!file){toast('Pilih file JSON dari Petugas terlebih dahulu');return}
@@ -509,47 +510,93 @@ function importPetugasJSON(){
  reader.onload=()=>{
   try{
    const obj=JSON.parse(reader.result);
-   const incoming=Array.isArray(obj)?obj:(Array.isArray(obj.data)?obj.data:(obj.referral?[obj.referral]:[]));
-   if(!incoming.length)throw new Error('File tidak berisi daftar referral. Pastikan file JSON berasal dari menu Ekspor Data JSON Petugas.');
-   let added=0,skipped=0,followAdded=0,statusAdded=0,staffAdded=0;
-   const seen=new Set();
-   incoming.forEach(r=>{
-    if(!r||!r.no){skipped++;return}
-    const no=String(r.no).trim().toUpperCase();
-    if(seen.has(no)){skipped++;return} seen.add(no);
-    const existing=offers.some(x=>String(x.no||'').trim().toUpperCase()===no);
-    if(existing){skipped++;return}
-    const unit=r.unit||r.workUnit||r.division||'CS';
-    const staffName=r.staff||r.officer||r.petugas||r.name||'Petugas';
-    const product=r.product||r.productType||r.jenisProduk||'Lainnya';
-    const customer=r.customer||r.customerName||r.namaCustomer||'-';
-    offers.push({id:Date.now()+added,no,unit,date:r.date||r.createdDate||today,staff:staffName,work:unit,product,customer,result:r.offer||r.result||r.interest||r.penawaran||'Tertarik'});
-    added++;
-    if(!team.some(t=>String(t.name||'').toLowerCase()===staffName.toLowerCase()&&String(t.unit||'').toUpperCase()===String(unit).toUpperCase())){
-      team.push({id:Date.now()+staffAdded,name:staffName,unit});staffAdded++;
+   if(!obj || !Array.isArray(obj.data)) throw new Error('Format file tidak sesuai. Pilih Ekspor Data JSON dari aplikasi Petugas.');
+   const incoming=obj.data;
+   let offerAdded=0,offerSkipped=0,followAdded=0,followSkipped=0,staffAdded=0;
+   const sourceStaff=Array.isArray(obj.staff)?obj.staff:[];
+   const sourceStaffMap=new Map(sourceStaff.map(s=>[String(s.name||'').trim().toLowerCase(),s]));
+   const importedNos=new Set();
+
+   // Add staff master first so imported names are available in Pejabat dropdowns.
+   sourceStaff.forEach(s=>{
+    const name=String(s&&s.name||'').trim();
+    if(!name)return;
+    const part=String(s.part||s.unit||'CS').trim().toUpperCase();
+    const unit=['CS','TLR','PO'].includes(part)?part:'CS';
+    if(!team.some(t=>String(t.name||'').toLowerCase()===name.toLowerCase()&&String(t.unit||'').toUpperCase()===unit)){
+      team.push({id:Date.now()+staffAdded,name,unit});staffAdded++;
     }
-    const st=r.applicationStatus||r.statusPengajuan||((['Disetujui','Ditolak','Pending','Dalam Proses'].includes(r.status))?r.status:null);
-    if(st){statuses.push({id:Date.now()+statusAdded,no,unit,date:r.applicationDate||r.date||today,staff:staffName,customer,product,productName:r.productName||'',result:st,note:r.applicationNote||r.note||''});statusAdded++;}
    });
+
+   incoming.forEach(r=>{
+    if(!r || !r.no){offerSkipped++;return}
+    const no=String(r.no).trim().toUpperCase();
+    if(importedNos.has(no) || offers.some(x=>String(x.no||'').trim().toUpperCase()===no)){
+      offerSkipped++;return;
+    }
+    importedNos.add(no);
+    const staffName=String(r.staff||'Petugas').trim();
+    const staffInfo=sourceStaffMap.get(staffName.toLowerCase());
+    const rawUnit=String(r.unit||r.workUnit||r.division||staffInfo?.part||'CS').trim().toUpperCase();
+    const unit=['CS','TLR','PO'].includes(rawUnit)?rawUnit:'CS';
+    offers.push({
+      id:Date.now()+offerAdded,
+      no,
+      unit,
+      date:r.date||today,
+      staff:staffName,
+      work:unit,
+      product:String(r.product||'Lainnya'),
+      customer:String(r.customer||'-'),
+      // Petugas V5.9.x stores the offer result in `status`.
+      result:String(r.status||r.offer||r.result||r.interest||'Tertarik untuk ambil'),
+      source:'Petugas'
+    });
+    offerAdded++;
+   });
+
    const followList=Array.isArray(obj.followups)?obj.followups:[];
    followList.forEach(f=>{
-    if(!f||!f.no)return;
-    const no=String(f.no).trim().toUpperCase(), offer=offers.find(x=>String(x.no).toUpperCase()===no);
-    const date=f.date||today, result=f.status||f.result||'Follow Up', note=f.explain||f.note||'';
-    if(follows.some(x=>String(x.no).toUpperCase()===no&&x.date===date&&x.result===result&&x.note===note))return;
-    follows.push({id:Date.now()+followAdded,no,unit:f.unit||(offer&&offer.unit)||'CS',date,staff:f.officer||f.staff||(offer&&offer.staff)||'Petugas',customer:f.customer||(offer&&offer.customer)||'-',product:f.product||(offer&&offer.product)||'Lainnya',offerResult:(offer&&offer.result)||'',result,note});followAdded++;
+    if(!f || !f.no){followSkipped++;return}
+    const no=String(f.no).trim().toUpperCase();
+    const offer=offers.find(x=>String(x.no||'').trim().toUpperCase()===no);
+    if(!offer){followSkipped++;return}
+    const date=f.date||today;
+    const result=String(f.result||f.status||'Follow Up');
+    const note=String(f.note||f.explain||'');
+    const duplicate=follows.some(x=>
+      String(x.no||'').trim().toUpperCase()===no &&
+      x.date===date && x.result===result && String(x.note||'')===note
+    );
+    if(duplicate){followSkipped++;return}
+    follows.push({
+      id:Date.now()+followAdded,
+      no:offer.no,
+      unit:offer.unit,
+      date,
+      staff:String(f.staff||offer.staff),
+      customer:String(f.customer||offer.customer),
+      product:offer.product,
+      productName:'',
+      offerResult:offer.result,
+      result,
+      note,
+      source:'Petugas'
+    });
+    followAdded++;
    });
-   if(Array.isArray(obj.staff))obj.staff.forEach(st=>{
-    const nm=st&&(st.name||st.staff||st.officer);
-    if(nm&&!team.some(t=>String(t.name).toLowerCase()===String(nm).toLowerCase()&&String(t.unit||'').toUpperCase()===String(st.unit||'').toUpperCase())){
-     team.push({id:Date.now()+staffAdded,name:nm,unit:st.unit||'CS'});staffAdded++;
-    }
-   });
-   persist();renderReport();renderStatusList();
+
+   persist();
+   renderReport();
+   renderStatusList();
    $('petugasImportFile').value='';
-   const summary='Impor selesai: '+added+' penawaran baru, '+followAdded+' follow up, '+statusAdded+' status pengajuan, '+staffAdded+' petugas/master baru. '+skipped+' referral dilewati karena nomor kosong/duplikat.';
-   $('petugasImportSummary').textContent=summary;toast('Data Petugas berhasil diimpor');
-  }catch(e){toast('Gagal impor: '+e.message);$('petugasImportSummary').textContent='Gagal impor: '+e.message;}
+   const summary='Impor selesai. '+offerAdded+' data penawaran langsung masuk ke Data Penawaran; '+followAdded+' data follow up masuk ke Data Follow Up; '+staffAdded+' petugas baru ditambahkan ke Data Team. Duplikat/tidak valid: '+(offerSkipped+followSkipped)+'.';
+   $('petugasImportSummary').textContent=summary;
+   toast('Data Petugas berhasil dimasukkan ke Data Penawaran');
+  }catch(e){
+   $('petugasImportSummary').textContent='Impor gagal: '+e.message;
+   toast('Gagal impor: '+e.message);
+  }
  };
  reader.readAsText(file);
 }
