@@ -227,6 +227,7 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 <button class="tab" data-page="approvedPejabat" onclick="showPage('approvedPejabat',this)">MONITORING REFERRAL APPROVED</button>
 <button class="tab" data-page="report" onclick="showPage('report',this)">LAPORAN HARIAN</button>
 <button class="tab" data-page="send" onclick="showPage('send',this)">KIRIM LAPORAN KE MANAGER</button>
+<button class="tab" data-page="petugasImport" onclick="showPage('petugasImport',this)">IMPORT DATA PETUGAS</button>
 </nav>
 <nav class="tabs hidden" id="managerTabs">
 <button class="tab active" data-page="import" onclick="showPage('import',this)">IMPORT LAPORAN</button>
@@ -257,7 +258,8 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 <div class="field"><label>Jenis Produk</label><select id="offerProduct"><option value="">Pilih produk</option><option>KKB</option><option>KPR</option><option>KSM</option><option>KUR</option><option>KMK</option><option>AIA</option><option>BCALIFE</option><option>Lainnya</option></select></div>
 <div class="field"><label>Nama Customer</label><input id="offerCustomer" placeholder="Nama customer"></div>
 <div class="field"><label>Hasil Penawaran</label><select id="offerResult"><option>Tertarik</option><option>Tidak tertarik</option><option>Pikir dulu</option></select></div>
-</div><div class="actions"><button class="btn gold" onclick="saveOffer()">Tambah Item / Simpan</button><button class="btn light" onclick="clearOffer()">Kosongkan</button><button class="btn dark" onclick="exportBackup()">Export Data</button></div><div class="hint">No Referral diinput secara manual. Nomor yang sama akan ditolak agar tidak terjadi duplikasi. No Referral ini menjadi acuan pada menu Follow Up dan Status Referral.</div>
+</div><div class="actions"><button class="btn gold" onclick="saveOffer()">Tambah Item / Simpan</button><button class="btn light" onclick="clearOffer()">Kosongkan</button><button class="btn dark" onclick="exportBackup()">Export Data</button>
+<button class="btn dark" onclick="shareSectionJSONWA('penawaran')">KIRIM JSON VIA WA</button></div><div class="hint">No Referral diinput secara manual. Nomor yang sama akan ditolak agar tidak terjadi duplikasi. No Referral ini menjadi acuan pada menu Follow Up dan Status Referral.</div>
 <div id="offerList"></div>
 </section>
 <section id="page-follow" class="page panel hidden">
@@ -271,7 +273,8 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 <div class="field"><label>Nama Produk</label><input id="followProductName" placeholder="Masukkan nama produk"></div>
 <div class="field"><label>Hasil Follow Up</label><select id="followResult"><option>Minta kirim simulasi</option><option>Proses pengajuan</option><option>Pengecekan dokumen</option></select></div>
 <div class="field" style="grid-column:1/-1"><label>Catatan Follow Up</label><textarea id="followNote" rows="3" placeholder="Tuliskan catatan atau perkembangan follow up customer..."></textarea></div>
-</div><div class="actions"><button class="btn gold" onclick="saveFollow()">Tambah Item / Simpan</button><button class="btn light" onclick="clearFollow()">Kosongkan</button></div>
+</div><div class="actions"><button class="btn gold" onclick="saveFollow()">Tambah Item / Simpan</button><button class="btn light" onclick="clearFollow()">Kosongkan</button>
+<button class="btn dark" onclick="shareSectionJSONWA('followup')">KIRIM JSON + CATATAN VIA WA</button></div>
 <div class="hint" id="followLookupHint">Masukkan No Referral. Nama petugas, customer, dan produk akan terisi otomatis dari Data Penawaran.</div><div id="followList"></div>
 </section>
 <section id="page-status" class="page panel hidden">
@@ -286,7 +289,8 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 <div class="field"><label>Tanggal Status</label><input type="date" id="statusDate"></div>
 <div class="field" style="grid-column:1/-1"><label>Catatan</label><textarea id="statusNote" rows="3" placeholder="Tuliskan catatan status pengajuan..."></textarea></div>
 </div>
-<div class="actions"><button class="btn gold" onclick="saveStatus()">Tambah Item / Simpan</button><button class="btn light" onclick="clearStatus()">Kosongkan</button></div>
+<div class="actions"><button class="btn gold" onclick="saveStatus()">Tambah Item / Simpan</button><button class="btn light" onclick="clearStatus()">Kosongkan</button>
+<button class="btn dark" onclick="shareSectionJSONWA('status')">KIRIM JSON + CATATAN VIA WA</button></div>
 <div class="hint" id="statusLookupHint">Masukkan No Referral untuk mengambil data penawaran secara otomatis.</div><div id="statusList"></div>
 </section>
 <section id="page-monitor" class="page hidden">
@@ -334,6 +338,15 @@ th{background:#eff8fc;color:#075a9e}td{color:#29485c}
 <div class="kpi"><small>Total Petugas</small><strong id="kpiTotal">0</strong></div><div class="kpi active-kpi"><small>Petugas Aktif</small><strong id="kpiActive">0</strong></div><div class="kpi idle-kpi"><small>Petugas Tidak Aktif</small><strong id="kpiIdle">0</strong></div><div class="kpi"><small>Total Referral</small><strong id="kpiReferral">0</strong></div><div class="kpi"><small>Referral Disetujui</small><strong id="kpiApproved">0</strong></div><div class="kpi"><small>Total Point</small><strong id="kpiPoints">0</strong></div>
 </div><div class="hint">Aktif berarti terdapat penawaran atau follow up pada tanggal terpilih. Petugas tanpa aktivitas akan ditampilkan tidak aktif hanya jika sudah ada laporan masuk untuk tanggal tersebut. Tanpa laporan, statusnya Belum ada data.</div></div>
 <div class="panel"><h2>Ringkasan Status Referral</h2><div id="managerStatusSummary"></div></div>
+</section>
+
+<section id="page-petugasImport" class="page panel hidden">
+<h2>⇩ Import Data dari Petugas</h2>
+<p class="hint">Pilih file JSON yang dikirim Petugas melalui WhatsApp. Data penawaran, follow up, dan status pengajuan akan digabungkan ke data Pejabat. Nomor Referral yang sudah ada tidak akan digandakan.</p>
+<div class="field"><label>Pilih file laporan Petugas (.json)</label><input id="petugasImportFile" type="file" accept=".json,application/json"></div>
+<div class="actions"><button class="btn gold" onclick="importPetugasJSON()">IMPORT DATA PETUGAS</button></div>
+<div class="hint">Format didukung: paket JSON Daily Referral Program dengan daftar data referral (field data), followups, dan data pendukung staff/products. File gambar atau CSV tidak dapat diimpor di sini.</div>
+<div id="petugasImportSummary" class="hint">Belum ada proses impor pada sesi ini.</div>
 </section>
 <section id="page-import" class="page panel hidden"><h2>⇩ Import Laporan Pejabat</h2>
 <div class="field"><label>Pilih file paket laporan (.json)</label><input id="packageFile" type="file" accept=".json,application/json"></div>
@@ -463,7 +476,84 @@ async function shareManagerPackageWA(){
  downloadBlob(filename,blob);
  toast('File JSON diunduh. Buka WhatsApp, pilih Manager, lalu lampirkan file JSON dari folder Download.');
 }
+
+function sectionJSONPayload(section){
+ const meta={app:'Daily Report Team',version:'2.1.3',packageId:'DRT-'+section.toUpperCase()+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),section,createdAt:new Date().toISOString(),pejabat:($('pejabatName')&&$('pejabatName').value.trim())||'Pejabat'};
+ if(section==='penawaran') return {...meta,offers:offers.map(x=>({...x}))};
+ if(section==='followup') return {...meta,follows:follows.map(x=>({...x,note:x.note||''}))};
+ if(section==='status') return {...meta,statuses:statuses.map(x=>({...x,note:x.note||''}))};
+ throw new Error('Jenis laporan tidak dikenal');
+}
+async function shareSectionJSONWA(section){
+ const labels={penawaran:'Data_Penawaran',followup:'Data_Follow_Up_dan_Catatan',status:'Data_Status_Referral_dan_Catatan'};
+ let payload;
+ try{payload=sectionJSONPayload(section)}catch(e){toast('Tidak dapat menyiapkan file JSON');return}
+ const filename=labels[section]+'_'+today+'.json';
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ let file;
+ try{file=new File([blob],filename,{type:'application/json'});}catch(e){downloadBlob(filename,blob);toast('File JSON diunduh. Browser belum mendukung berbagi file langsung.');return}
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'Daily Report Team - '+labels[section],text:'File JSON '+labels[section]+' dari Daily Report Team.'});return;}
+   catch(e){if(e&&e.name==='AbortError')return;console.warn('Berbagi JSON gagal:',e);}
+ }
+ downloadBlob(filename,blob);
+ toast('File JSON diunduh. Browser ini belum mendukung berbagi file langsung; lampirkan file dari folder Download.');
+}
+
 function emailManagerPackage(){let p=makePackage();downloadBlob('Daily_Report_Team_'+p.date+'.json',new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));location.href='mailto:?subject='+encodeURIComponent('Daily Report Team - '+p.date)+'&body='+encodeURIComponent('Terlampir paket laporan Daily Report Team tanggal '+p.date+'. Silakan lampirkan file JSON yang baru diunduh.');}
+
+function importPetugasJSON(){
+ const file=$('petugasImportFile').files[0];
+ if(!file){toast('Pilih file JSON dari Petugas terlebih dahulu');return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   const incoming=Array.isArray(obj)?obj:(Array.isArray(obj.data)?obj.data:(obj.referral?[obj.referral]:[]));
+   if(!incoming.length)throw new Error('File tidak berisi daftar referral. Pastikan file JSON berasal dari menu Ekspor Data JSON Petugas.');
+   let added=0,skipped=0,followAdded=0,statusAdded=0,staffAdded=0;
+   const seen=new Set();
+   incoming.forEach(r=>{
+    if(!r||!r.no){skipped++;return}
+    const no=String(r.no).trim().toUpperCase();
+    if(seen.has(no)){skipped++;return} seen.add(no);
+    const existing=offers.some(x=>String(x.no||'').trim().toUpperCase()===no);
+    if(existing){skipped++;return}
+    const unit=r.unit||r.workUnit||r.division||'CS';
+    const staffName=r.staff||r.officer||r.petugas||r.name||'Petugas';
+    const product=r.product||r.productType||r.jenisProduk||'Lainnya';
+    const customer=r.customer||r.customerName||r.namaCustomer||'-';
+    offers.push({id:Date.now()+added,no,unit,date:r.date||r.createdDate||today,staff:staffName,work:unit,product,customer,result:r.offer||r.result||r.interest||r.penawaran||'Tertarik'});
+    added++;
+    if(!team.some(t=>String(t.name||'').toLowerCase()===staffName.toLowerCase()&&String(t.unit||'').toUpperCase()===String(unit).toUpperCase())){
+      team.push({id:Date.now()+staffAdded,name:staffName,unit});staffAdded++;
+    }
+    const st=r.applicationStatus||r.statusPengajuan||((['Disetujui','Ditolak','Pending','Dalam Proses'].includes(r.status))?r.status:null);
+    if(st){statuses.push({id:Date.now()+statusAdded,no,unit,date:r.applicationDate||r.date||today,staff:staffName,customer,product,productName:r.productName||'',result:st,note:r.applicationNote||r.note||''});statusAdded++;}
+   });
+   const followList=Array.isArray(obj.followups)?obj.followups:[];
+   followList.forEach(f=>{
+    if(!f||!f.no)return;
+    const no=String(f.no).trim().toUpperCase(), offer=offers.find(x=>String(x.no).toUpperCase()===no);
+    const date=f.date||today, result=f.status||f.result||'Follow Up', note=f.explain||f.note||'';
+    if(follows.some(x=>String(x.no).toUpperCase()===no&&x.date===date&&x.result===result&&x.note===note))return;
+    follows.push({id:Date.now()+followAdded,no,unit:f.unit||(offer&&offer.unit)||'CS',date,staff:f.officer||f.staff||(offer&&offer.staff)||'Petugas',customer:f.customer||(offer&&offer.customer)||'-',product:f.product||(offer&&offer.product)||'Lainnya',offerResult:(offer&&offer.result)||'',result,note});followAdded++;
+   });
+   if(Array.isArray(obj.staff))obj.staff.forEach(st=>{
+    const nm=st&&(st.name||st.staff||st.officer);
+    if(nm&&!team.some(t=>String(t.name).toLowerCase()===String(nm).toLowerCase()&&String(t.unit||'').toUpperCase()===String(st.unit||'').toUpperCase())){
+     team.push({id:Date.now()+staffAdded,name:nm,unit:st.unit||'CS'});staffAdded++;
+    }
+   });
+   persist();renderReport();renderStatusList();
+   $('petugasImportFile').value='';
+   const summary='Impor selesai: '+added+' penawaran baru, '+followAdded+' follow up, '+statusAdded+' status pengajuan, '+staffAdded+' petugas/master baru. '+skipped+' referral dilewati karena nomor kosong/duplikat.';
+   $('petugasImportSummary').textContent=summary;toast('Data Petugas berhasil diimpor');
+  }catch(e){toast('Gagal impor: '+e.message);$('petugasImportSummary').textContent='Gagal impor: '+e.message;}
+ };
+ reader.readAsText(file);
+}
+
 function importManagerPackage(){let file=$('packageFile').files[0];if(!file){toast('Pilih file JSON terlebih dahulu');return}let reader=new FileReader();reader.onload=()=>{try{let p=JSON.parse(reader.result);if(p.app!=='Daily Report Team'||!p.packageId)throw new Error('Format paket tidak dikenali');if(importedPackages.includes(p.packageId)){toast('Paket ini sudah pernah diimpor');return}
 let source=p.pejabat||'Pejabat';
 // Sinkronkan daftar petugas per Pejabat. Petugas yang tidak lagi ada di snapshot terbaru diarsipkan, bukan dihapus dari riwayat.

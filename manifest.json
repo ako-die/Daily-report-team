@@ -1,4 +1,3 @@
-
 {
   "id": "./",
   "name": "Daily Report Team",
@@ -9,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#260812",
+  "background_color": "#eaf6fc",
   "theme_color": "#0878d1",
   "icons": [
     {
